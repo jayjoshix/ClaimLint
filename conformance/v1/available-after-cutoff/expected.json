@@ -1,0 +1,25 @@
+{
+  "corpusVersion": "1.0",
+  "id": "available-after-cutoff",
+  "category": "publication-vs-availability",
+  "description": "Observation published before publicationDeadline but availableAt after determinationAt is excluded under freezeAtDetermination.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "0d1ea4b50cea930611556e83ea7b11e52ac1e4ebc9a037122ab139043a80391e",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "cc43b01f376945bd0353c40a74e5c28feca747c176abfa5c13dd1e8c8060ecdd"
+  },
+  "resolution": {
+    "status": "REVIEW_REQUIRED",
+    "terminal": false,
+    "reasonCodes": ["MISSING_DATA_REVIEW"],
+    "evidenceUsed": [],
+    "reviewProcessId": "conformance-review-v1"
+  }
+}

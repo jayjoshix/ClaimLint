@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "comparator-lt-below",
+  "category": "basic-resolution",
+  "description": "Comparator < resolves YES when normalized value is strictly below strike.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "6bb399423d9f234e086068cb4c8b19cd5c92e8fc4a98282fbaee8ae81131ad3e",
+    "evidenceSet": "8251cb0854c668867d4c0478a403ca725127e30d66b992d2f94ba8226c2013fb",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "e8be96f8fa5b384806f46db777f9a2f964f1e6ad58543d60056c9640cb3b25e8"
+  },
+  "resolution": {
+    "status": "YES",
+    "terminal": true,
+    "reasonCodes": ["CONDITION_EVALUATED"],
+    "evidenceUsed": ["obs-primary"],
+    "payout": {
+      "currency": "USD",
+      "amount": "1"
+    }
+  }
+}

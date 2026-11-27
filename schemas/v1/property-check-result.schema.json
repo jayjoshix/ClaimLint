@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claimlint.dev/schemas/v1/property-check-result.schema.json",
+  "title": "PropertyCheckResult",
+  "description": "Execution summary for one generated property in a ClaimLint CheckReport.",
+  "type": "object",
+  "properties": {
+    "propertyId": {
+      "type": "string",
+      "enum": [
+        "DETERMINISM",
+        "ORDER_INVARIANCE",
+        "TERMINAL_UNIQUENESS",
+        "TOTALITY",
+        "FINALITY",
+        "TEMPORAL_INTEGRITY",
+        "SOURCE_PRECEDENCE",
+        "EXACT_BOUNDARY",
+        "PAYOUT_BOUNDS",
+        "UNIT_SAFETY",
+        "IDEMPOTENCE",
+        "FALLBACK_TERMINATION"
+      ]
+    },
+    "runs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "INCONCLUSIVE", "SKIPPED"]
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "path": {
+      "type": "string"
+    },
+    "counterexample": {},
+    "error": {
+      "type": "string"
+    }
+  },
+  "required": ["propertyId", "runs", "status", "seed"],
+  "additionalProperties": false
+}

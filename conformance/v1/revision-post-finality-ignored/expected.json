@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "revision-post-finality-ignored",
+  "category": "revision-finality",
+  "description": "A revision published and available after determinationAt cannot alter the frozen result under freezeAtDetermination.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "72947e437648f0d305ff6250e29d07a0c7e7131b1968c321f1603b924ca9fb88",
+    "evaluationContext": "11d0f109469c7848082c90885004ffc1be4df70e6bdf85c4a52912d6576cbad5",
+    "semanticResolution": "a7c671f975b30c88846cd84bf51394c73d2824c120bce4e5c1717bcd64491748"
+  },
+  "resolution": {
+    "status": "YES",
+    "terminal": true,
+    "reasonCodes": ["CONDITION_EVALUATED"],
+    "evidenceUsed": ["obs-initial"],
+    "payout": {
+      "currency": "USD",
+      "amount": "1"
+    }
+  }
+}

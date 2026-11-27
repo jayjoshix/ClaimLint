@@ -1,0 +1,151 @@
+{
+  "corpusVersion": "1.0",
+  "schemaVersion": "1.0",
+  "cases": [
+    {
+      "id": "available-after-cutoff",
+      "category": "publication-vs-availability",
+      "path": "available-after-cutoff"
+    },
+    {
+      "id": "comparator-eq-exact-boundary",
+      "category": "exact-boundary",
+      "path": "comparator-eq-exact-boundary"
+    },
+    {
+      "id": "comparator-gt-above",
+      "category": "basic-resolution",
+      "path": "comparator-gt-above"
+    },
+    {
+      "id": "comparator-gt-exact-boundary",
+      "category": "exact-boundary",
+      "path": "comparator-gt-exact-boundary"
+    },
+    {
+      "id": "comparator-gte-exact-boundary",
+      "category": "exact-boundary",
+      "path": "comparator-gte-exact-boundary"
+    },
+    {
+      "id": "comparator-lt-below",
+      "category": "basic-resolution",
+      "path": "comparator-lt-below"
+    },
+    {
+      "id": "comparator-lte-exact-boundary",
+      "category": "exact-boundary",
+      "path": "comparator-lte-exact-boundary"
+    },
+    {
+      "id": "comparator-neq-exact-boundary",
+      "category": "exact-boundary",
+      "path": "comparator-neq-exact-boundary"
+    },
+    {
+      "id": "duplicate-observation-coalesced",
+      "category": "duplicate-evidence",
+      "path": "duplicate-observation-coalesced"
+    },
+    {
+      "id": "invalid-spec-cyclic-replacement",
+      "category": "invalid-spec",
+      "path": "invalid-spec-cyclic-replacement"
+    },
+    {
+      "id": "invalid-spec-noncanonical-decimal",
+      "category": "invalid-spec",
+      "path": "invalid-spec-noncanonical-decimal"
+    },
+    {
+      "id": "late-publication-accepted-until-determination",
+      "category": "late-publication",
+      "path": "late-publication-accepted-until-determination"
+    },
+    {
+      "id": "late-publication-rejected",
+      "category": "late-publication",
+      "path": "late-publication-rejected"
+    },
+    {
+      "id": "malformed-revision-chain",
+      "category": "revision-finality",
+      "path": "malformed-revision-chain"
+    },
+    {
+      "id": "missing-evidence-review",
+      "category": "missing-evidence",
+      "path": "missing-evidence-review"
+    },
+    {
+      "id": "missing-evidence-undefined",
+      "category": "undefined-policy-gap",
+      "path": "missing-evidence-undefined"
+    },
+    {
+      "id": "order-invariance-determinism",
+      "category": "determinism",
+      "path": "order-invariance-determinism"
+    },
+    {
+      "id": "pending-before-settlement",
+      "category": "timing-eligibility",
+      "path": "pending-before-settlement"
+    },
+    {
+      "id": "provisional-rejected-final-only",
+      "category": "provisional-evidence",
+      "path": "provisional-rejected-final-only"
+    },
+    {
+      "id": "published-before-deadline",
+      "category": "evidence-availability",
+      "path": "published-before-deadline"
+    },
+    {
+      "id": "revision-post-finality-ignored",
+      "category": "revision-finality",
+      "path": "revision-post-finality-ignored"
+    },
+    {
+      "id": "revision-pre-finality-accepted",
+      "category": "revision-finality",
+      "path": "revision-pre-finality-accepted"
+    },
+    {
+      "id": "source-conflict-review",
+      "category": "source-conflict",
+      "path": "source-conflict-review"
+    },
+    {
+      "id": "source-lower-priority-fallback",
+      "category": "source-precedence",
+      "path": "source-lower-priority-fallback"
+    },
+    {
+      "id": "source-outage-undefined",
+      "category": "source-outage",
+      "path": "source-outage-undefined"
+    },
+    {
+      "id": "source-precedence",
+      "category": "source-precedence",
+      "path": "source-precedence"
+    },
+    {
+      "id": "source-replacement-fallback",
+      "category": "source-replacement",
+      "path": "source-replacement-fallback"
+    },
+    {
+      "id": "undefined-policy-gap-contingency",
+      "category": "undefined-policy-gap",
+      "path": "undefined-policy-gap-contingency"
+    },
+    {
+      "id": "unit-conversion-and-rounding",
+      "category": "unit-and-rounding",
+      "path": "unit-conversion-and-rounding"
+    }
+  ]
+}

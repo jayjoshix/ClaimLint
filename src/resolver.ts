@@ -8,11 +8,30 @@ import {
   type ResolutionStatus,
   type TraceStep,
 } from './model.js';
+import {
+  REASON_CODES,
+  TRACE_ONLY_CODES,
+  type ReasonCode,
+  type TraceCode,
+} from './codes.js';
 import { validateClaim } from './validation.js';
 import { canonicalJson, lexical } from './canonical.js';
 import { compareDecimal, roundDecimal, shiftDecimal } from './decimal.js';
 import { compareTime } from './time.js';
 import { coalesceObservations, USD_POWERS as usdPowers } from './evidence.js';
+
+const CONTINGENCY_MISSING_REASONS: Record<
+  | 'metricDiscontinuation'
+  | 'definitionDrift'
+  | 'calendarChange'
+  | 'corporateAction',
+  ReasonCode
+> = {
+  metricDiscontinuation: REASON_CODES.METRIC_DISCONTINUATION_POLICY_MISSING,
+  definitionDrift: REASON_CODES.DEFINITION_DRIFT_POLICY_MISSING,
+  calendarChange: REASON_CODES.CALENDAR_CHANGE_POLICY_MISSING,
+  corporateAction: REASON_CODES.CORPORATE_ACTION_POLICY_MISSING,
+};
 
 export function compareCondition(
   value: string,
@@ -45,11 +64,11 @@ export function resolve(
   const trace: TraceStep[] = [];
   let evidenceUsed: string[] = [];
   const supportingEvidence = new Set<string>();
-  const step = (code: string, data: TraceStep['data'] = {}) =>
+  const step = (code: TraceCode, data: TraceStep['data'] = {}) =>
     trace.push({ code, data });
   const result = (
     status: ResolutionStatus,
-    code: string,
+    code: ReasonCode,
     spec?: ClaimSpecV1,
   ): ResolutionResult => {
     step(code);
@@ -74,19 +93,22 @@ export function resolve(
   };
   const validation = validateClaim(specInput);
   if (!validation.valid) {
-    for (const issue of validation.issues) step('SPEC_ISSUE', { ...issue });
-    return result('INVALID_SPEC', 'SPEC_INVALID');
+    for (const issue of validation.issues)
+      step(TRACE_ONLY_CODES.SPEC_ISSUE, { ...issue });
+    return result('INVALID_SPEC', REASON_CODES.SPEC_INVALID);
   }
   const spec = validation.spec;
   const evidence = EvidenceSetSchema.safeParse(evidenceInput);
-  if (!evidence.success) return result('UNDEFINED', 'INVALID_EVIDENCE');
+  if (!evidence.success)
+    return result('UNDEFINED', REASON_CODES.INVALID_EVIDENCE);
   const context = EvaluationContextSchema.safeParse(contextInput);
-  if (!context.success) return result('UNDEFINED', 'INVALID_CONTEXT');
+  if (!context.success)
+    return result('UNDEFINED', REASON_CODES.INVALID_CONTEXT);
   const decisionAt = context.data.settlementAttemptAt ?? context.data.asOf;
   if (compareTime(decisionAt, context.data.asOf) > 0)
-    return result('UNDEFINED', 'INVALID_CONTEXT');
+    return result('UNDEFINED', REASON_CODES.INVALID_CONTEXT);
   if (compareTime(decisionAt, spec.timing.settlementAt) < 0)
-    return result('PENDING', 'SETTLEMENT_NOT_ELIGIBLE');
+    return result('PENDING', REASON_CODES.SETTLEMENT_NOT_ELIGIBLE);
   const policies = spec.policies;
   const cutoff =
     policies.corrections === 'freezeAtDetermination'
@@ -95,7 +117,7 @@ export function resolve(
           policies.corrections === 'review'
         ? spec.timing.settlementAt
         : decisionAt;
-  step('EVIDENCE_CUTOFF', {
+  step(TRACE_ONLY_CODES.EVIDENCE_CUTOFF, {
     cutoff,
     correctionPolicy: policies.corrections ?? 'unspecified',
   });
@@ -122,7 +144,7 @@ export function resolve(
       ('occurredAt' in item &&
         compareTime(item.availableAt, item.occurredAt) < 0)
     ) {
-      return result('UNDEFINED', 'EVIDENCE_INTEGRITY');
+      return result('UNDEFINED', REASON_CODES.EVIDENCE_INTEGRITY);
     }
     unique.set(item.id, encoded);
   }
@@ -132,7 +154,10 @@ export function resolve(
   );
   const observations = coalesced.observations;
   for (const [evidenceId, canonicalEvidenceId] of coalesced.aliases)
-    step('OBSERVATION_ALIAS', { evidenceId, canonicalEvidenceId });
+    step(TRACE_ONLY_CODES.OBSERVATION_ALIAS, {
+      evidenceId,
+      canonicalEvidenceId,
+    });
   const events = [
     ...new Map(visibleEvents.map((e) => [e.id, e])).values(),
   ].sort((a, b) => lexical(a.id, b.id));
@@ -179,7 +204,7 @@ export function resolve(
 
   type Route = {
     action: 'review' | 'yes' | 'no' | undefined;
-    reason: string;
+    reason: ReasonCode;
     id: string;
   };
   const routes: Route[] = [];
@@ -206,7 +231,7 @@ export function resolve(
           compareTime(observation.availableAt, event.occurredAt) > 0,
       )
     ) {
-      step('UNAVAILABLE_SOURCE_EVIDENCE_REJECTED', {
+      step(TRACE_ONLY_CODES.UNAVAILABLE_SOURCE_EVIDENCE_REJECTED, {
         evidenceId: observation.id,
       });
       continue;
@@ -215,7 +240,7 @@ export function resolve(
       canonicalJson(observation.reportingPeriod) !==
       canonicalJson(spec.reference.reportingPeriod)
     ) {
-      step('PERIOD_REJECTED', { evidenceId: observation.id });
+      step(TRACE_ONLY_CODES.PERIOD_REJECTED, { evidenceId: observation.id });
       continue;
     }
     candidates.push(observation);
@@ -254,7 +279,7 @@ export function resolve(
         .filter((o) => o.sourceId !== authority.id)
         .map((o) => o.id);
       if (ignored.length)
-        step('SOURCE_PRECEDENCE_APPLIED', {
+        step(TRACE_ONLY_CODES.SOURCE_PRECEDENCE_APPLIED, {
           sourceId: authority.id,
           rejectedEvidenceIds: ignored.sort(lexical),
         });
@@ -281,7 +306,7 @@ export function resolve(
         compareTime(o.availableAt, event.occurredAt) <= 0,
     );
     if (cached) {
-      step('CACHED_SOURCE_EVIDENCE_RETAINED', {
+      step(TRACE_ONLY_CODES.CACHED_SOURCE_EVIDENCE_RETAINED, {
         sourceId: event.sourceId,
         eventId: event.id,
       });
@@ -294,7 +319,7 @@ export function resolve(
           !sources.find((source) => source.id === o.sourceId)!.replaces,
       )
     ) {
-      step('INDEPENDENT_SOURCE_REMAINS_AVAILABLE', {
+      step(TRACE_ONLY_CODES.INDEPENDENT_SOURCE_REMAINS_AVAILABLE, {
         sourceId: event.sourceId,
         eventId: event.id,
       });
@@ -305,16 +330,16 @@ export function resolve(
       if (policies.sourceReplacement !== 'fallback')
         routes.push({
           action: policies.sourceReplacement,
-          reason: 'SOURCE_REPLACEMENT_POLICY_MISSING',
+          reason: REASON_CODES.SOURCE_REPLACEMENT_POLICY_MISSING,
           id: event.id,
         });
       else
-        step('SOURCE_REPLACEMENT_ACTIVATED', {
+        step(TRACE_ONLY_CODES.SOURCE_REPLACEMENT_ACTIVATED, {
           sourceId: event.sourceId,
           eventId: event.id,
         });
     } else
-      step('SOURCE_UNAVAILABLE', {
+      step(TRACE_ONLY_CODES.SOURCE_UNAVAILABLE, {
         sourceId: event.sourceId,
         eventId: event.id,
       });
@@ -328,7 +353,7 @@ export function resolve(
       | 'corporateAction';
     routes.push({
       action: policies[type],
-      reason: `${type.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}_POLICY_MISSING`,
+      reason: CONTINGENCY_MISSING_REASONS[type],
       id: event.id,
     });
   }
@@ -337,7 +362,7 @@ export function resolve(
   )) {
     routes.push({
       action: policies.definitionDrift,
-      reason: 'DEFINITION_DRIFT_POLICY_MISSING',
+      reason: REASON_CODES.DEFINITION_DRIFT_POLICY_MISSING,
       id: observation.id,
     });
   }
@@ -347,7 +372,7 @@ export function resolve(
   if (routes.length) {
     evidenceUsed = routes.map((route) => route.id);
     for (const route of routes)
-      step('CONTINGENCY_POLICY', {
+      step(TRACE_ONLY_CODES.CONTINGENCY_POLICY, {
         evidenceId: route.id,
         action: route.action ?? 'unspecified',
         trigger: route.reason,
@@ -358,12 +383,12 @@ export function resolve(
       routes.filter((r) => r.action !== 'review').map((r) => r.action),
     );
     if (terminalActions.size > 1)
-      return result('UNDEFINED', 'CONTINGENCY_POLICY_CONFLICT');
+      return result('UNDEFINED', REASON_CODES.CONTINGENCY_POLICY_CONFLICT);
     if (routes.some((route) => route.action === 'review'))
-      return result('REVIEW_REQUIRED', 'CONTINGENCY_REVIEW', spec);
+      return result('REVIEW_REQUIRED', REASON_CODES.CONTINGENCY_REVIEW, spec);
     return result(
       terminalActions.has('yes') ? 'YES' : 'NO',
-      'CONTINGENCY_OUTCOME',
+      REASON_CODES.CONTINGENCY_OUTCOME,
       spec,
     );
   }
@@ -372,7 +397,9 @@ export function resolve(
   const accepted: EvidenceObservation[] = [];
   for (const observation of candidates) {
     if (compareTime(observation.publishedAt, spec.timing.observationEnd) < 0) {
-      step('PREMATURE_PUBLICATION_REJECTED', { evidenceId: observation.id });
+      step(TRACE_ONLY_CODES.PREMATURE_PUBLICATION_REJECTED, {
+        evidenceId: observation.id,
+      });
       continue;
     }
     if (
@@ -380,20 +407,31 @@ export function resolve(
     ) {
       if (policies.latePublication === undefined) {
         evidenceUsed = [observation.id];
-        return result('UNDEFINED', 'LATE_PUBLICATION_POLICY_MISSING');
+        return result(
+          'UNDEFINED',
+          REASON_CODES.LATE_PUBLICATION_POLICY_MISSING,
+        );
       }
       if (policies.latePublication === 'review') {
         evidenceUsed = [observation.id];
-        return result('REVIEW_REQUIRED', 'LATE_PUBLICATION_REVIEW', spec);
+        return result(
+          'REVIEW_REQUIRED',
+          REASON_CODES.LATE_PUBLICATION_REVIEW,
+          spec,
+        );
       }
       if (
         policies.latePublication === 'reject' ||
         compareTime(observation.publishedAt, spec.timing.determinationAt) > 0
       ) {
-        step('LATE_PUBLICATION_REJECTED', { evidenceId: observation.id });
+        step(TRACE_ONLY_CODES.LATE_PUBLICATION_REJECTED, {
+          evidenceId: observation.id,
+        });
         continue;
       }
-      step('LATE_PUBLICATION_ACCEPTED', { evidenceId: observation.id });
+      step(TRACE_ONLY_CODES.LATE_PUBLICATION_ACCEPTED, {
+        evidenceId: observation.id,
+      });
     }
     accepted.push(observation);
   }
@@ -403,7 +441,7 @@ export function resolve(
       usdPowers[observation.unit] !== undefined &&
       usdPowers[spec.reference.unit] !== undefined;
     if (compatible && policies.units !== 'exact') return true;
-    step('UNIT_REJECTED', {
+    step(TRACE_ONLY_CODES.UNIT_REJECTED, {
       evidenceId: observation.id,
       unit: observation.unit,
     });
@@ -416,7 +454,7 @@ export function resolve(
     correctionIds.push(observation.id);
     evidenceUsed = [observation.id];
     if (!policies.corrections)
-      return result('UNDEFINED', 'CORRECTIONS_POLICY_MISSING');
+      return result('UNDEFINED', REASON_CODES.CORRECTIONS_POLICY_MISSING);
     const visited = new Set<string>([observation.id]);
     let child = observation;
     while (child.revises) {
@@ -434,23 +472,23 @@ export function resolve(
         compareTime(parent.publishedAt, child.publishedAt) > 0 ||
         compareTime(parent.availableAt, child.availableAt) > 0
       )
-        return result('UNDEFINED', 'EVIDENCE_INTEGRITY');
+        return result('UNDEFINED', REASON_CODES.EVIDENCE_INTEGRITY);
       visited.add(parent.id);
       supportingEvidence.add(parent.id);
       child = parent;
     }
-    step('REVISION_CHAIN_VALIDATED', {
+    step(TRACE_ONLY_CODES.REVISION_CHAIN_VALIDATED, {
       evidenceId: observation.id,
       revises: observation.revises!,
     });
   }
   if (correctionIds.length && policies.corrections === 'review') {
     evidenceUsed = correctionIds;
-    return result('REVIEW_REQUIRED', 'CORRECTION_REVIEW', spec);
+    return result('REVIEW_REQUIRED', REASON_CODES.CORRECTION_REVIEW, spec);
   }
   if (policies.provisional === 'finalOnly') {
     for (const o of candidates.filter((o) => o.status === 'provisional'))
-      step('PROVISIONAL_REJECTED', { evidenceId: o.id });
+      step(TRACE_ONLY_CODES.PROVISIONAL_REJECTED, { evidenceId: o.id });
     candidates = candidates.filter((o) => o.status === 'final');
   }
   const superseded = new Set<string>();
@@ -471,8 +509,8 @@ export function resolve(
     ) {
       evidenceUsed = [observation.id];
       return policies.provisional === 'review'
-        ? result('REVIEW_REQUIRED', 'PROVISIONAL_REVIEW', spec)
-        : result('UNDEFINED', 'PROVISIONAL_POLICY_MISSING');
+        ? result('REVIEW_REQUIRED', REASON_CODES.PROVISIONAL_REVIEW, spec)
+        : result('UNDEFINED', REASON_CODES.PROVISIONAL_POLICY_MISSING);
     }
     let value = observation.value;
     if (observation.unit !== spec.reference.unit) {
@@ -484,21 +522,21 @@ export function resolve(
         to !== undefined
       ) {
         evidenceUsed = [observation.id];
-        return result('UNDEFINED', 'UNIT_POLICY_MISSING');
+        return result('UNDEFINED', REASON_CODES.UNIT_POLICY_MISSING);
       }
       if (
         policies.units !== 'convertUSD' ||
         from === undefined ||
         to === undefined
       ) {
-        step('UNIT_REJECTED', {
+        step(TRACE_ONLY_CODES.UNIT_REJECTED, {
           evidenceId: observation.id,
           unit: observation.unit,
         });
         continue;
       }
       value = shiftDecimal(value, from - to);
-      step('UNIT_CONVERTED', {
+      step(TRACE_ONLY_CODES.UNIT_CONVERTED, {
         evidenceId: observation.id,
         from: observation.unit,
         to: spec.reference.unit,
@@ -511,7 +549,7 @@ export function resolve(
         policies.rounding.decimalPlaces,
         policies.rounding.mode,
       );
-      step('VALUE_ROUNDED', {
+      step(TRACE_ONLY_CODES.VALUE_ROUNDED, {
         evidenceId: observation.id,
         value,
         decimalPlaces: policies.rounding.decimalPlaces,
@@ -521,16 +559,20 @@ export function resolve(
     normalized.push({ observation, value });
   }
   if (!normalized.length) {
-    step('NO_ELIGIBLE_OBSERVATION');
+    step(TRACE_ONLY_CODES.NO_ELIGIBLE_OBSERVATION);
     switch (policies.missingData) {
       case 'review':
-        return result('REVIEW_REQUIRED', 'MISSING_DATA_REVIEW', spec);
+        return result(
+          'REVIEW_REQUIRED',
+          REASON_CODES.MISSING_DATA_REVIEW,
+          spec,
+        );
       case 'yes':
-        return result('YES', 'MISSING_DATA_OUTCOME', spec);
+        return result('YES', REASON_CODES.MISSING_DATA_OUTCOME, spec);
       case 'no':
-        return result('NO', 'MISSING_DATA_OUTCOME', spec);
+        return result('NO', REASON_CODES.MISSING_DATA_OUTCOME, spec);
       default:
-        return result('UNDEFINED', 'MISSING_DATA_POLICY_MISSING');
+        return result('UNDEFINED', REASON_CODES.MISSING_DATA_POLICY_MISSING);
     }
   }
   const byPriority = normalized.sort(
@@ -546,9 +588,13 @@ export function resolve(
   if (differing.length) {
     evidenceUsed = byPriority.map((entry) => entry.observation.id);
     if (policies.sourceConflict === 'review')
-      return result('REVIEW_REQUIRED', 'SOURCE_CONFLICT_REVIEW', spec);
+      return result(
+        'REVIEW_REQUIRED',
+        REASON_CODES.SOURCE_CONFLICT_REVIEW,
+        spec,
+      );
     if (policies.sourceConflict !== 'precedence')
-      return result('UNDEFINED', 'SOURCE_CONFLICT_POLICY_MISSING');
+      return result('UNDEFINED', REASON_CODES.SOURCE_CONFLICT_POLICY_MISSING);
     // A priority orders sources; it cannot order competing observations from the same source.
     for (const entry of byPriority) {
       if (
@@ -558,9 +604,9 @@ export function resolve(
             compareDecimal(other.value, entry.value) !== 0,
         )
       )
-        return result('UNDEFINED', 'SAME_SOURCE_CONFLICT');
+        return result('UNDEFINED', REASON_CODES.SAME_SOURCE_CONFLICT);
     }
-    step('SOURCE_PRECEDENCE_APPLIED', {
+    step(TRACE_ONLY_CODES.SOURCE_PRECEDENCE_APPLIED, {
       sourceId: selected.observation.sourceId,
       rejectedEvidenceIds: differing
         .map((entry) => entry.observation.id)
@@ -568,7 +614,7 @@ export function resolve(
     });
   }
   evidenceUsed = [selected.observation.id];
-  step('SOURCE_SELECTED', {
+  step(TRACE_ONLY_CODES.SOURCE_SELECTED, {
     sourceId: selected.observation.sourceId,
     priority: sources.find((s) => s.id === selected.observation.sourceId)!
       .priority,
@@ -579,12 +625,12 @@ export function resolve(
     spec.condition.comparator,
     spec.condition.strike,
   );
-  step('EXACT_COMPARISON', {
+  step(TRACE_ONLY_CODES.EXACT_COMPARISON, {
     value: selected.value,
     unit: spec.reference.unit,
     comparator: spec.condition.comparator,
     strike: spec.condition.strike,
     truth,
   });
-  return result(truth ? 'YES' : 'NO', 'CONDITION_EVALUATED', spec);
+  return result(truth ? 'YES' : 'NO', REASON_CODES.CONDITION_EVALUATED, spec);
 }

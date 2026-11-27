@@ -151,14 +151,30 @@ remain optional local archives; see [source provenance and rights](docs/source-a
 
 The [architecture](docs/architecture.md) explains trust boundaries, normalization,
 evaluation order and reporting. The [schema reference](docs/schema.md) documents
-policies and finding codes; the [threat model](docs/threat-model.md) states the
-assumptions.
+policies and finding/reason codes; [compatibility](docs/compatibility.md) and
+[conformance](docs/conformance.md) document the public JSON Schemas, canonical
+digests, and reproducible V1 semantic corpus for independent implementations.
+The [threat model](docs/threat-model.md) states the assumptions.
 
 ```sh
 pnpm claimlint validate examples/broken-demo.json
 pnpm --silent claimlint resolve examples/hardened-demo.json --evidence examples/evidence/exact-strike.json --as-of 2027-02-05T12:00:00Z --format json
 pnpm --silent claimlint check examples/hardened-demo.json --runs 1000 --seed 18472941 --format json
 ```
+
+### Conformance corpus
+
+```sh
+pnpm install
+pnpm build
+pnpm claimlint conformance
+```
+
+The versioned corpus in [`conformance/v1/`](conformance/v1) and public Draft
+2020-12 schemas in [`schemas/v1/`](schemas/v1) provide offline, reproducible
+semantic vectors and canonical SHA-256 identities so an independent
+implementation can verify agreement with ClaimLint V1 outputs. Passing the
+corpus tests agreement with those vectors only; it is not a formal proof.
 
 `--silent` suppresses pnpm's wrapper output for machine-readable JSON. The installed
 package exposes the `claimlint` binary and a typed library. `validate` accepts
@@ -202,11 +218,14 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm run test:stateful
+pnpm run test:mutations
 ```
 
 The [adversarial review](docs/adversarial-review.md) preserves reproduced defects,
-regressions and property limitations. Reproducible issues and focused corrections
-are welcome; see [security reporting](SECURITY.md).
+regressions and property limitations, and [adversarial testing](docs/adversarial-testing.md)
+documents the stateful lifecycle invariants and V1 semantic mutation catalogue.
+Reproducible issues and focused corrections are welcome; see [security reporting](SECURITY.md).
 
 ## Related work and license
 

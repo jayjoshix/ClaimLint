@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claimlint.dev/schemas/v1/claim-spec.schema.json",
+  "title": "ClaimSpecV1",
+  "description": "ClaimLint v1.0 binary numeric claim specification. Cross-field domain invariants (source priority uniqueness, replacement acyclicity, timing order, reporting-period equality, payout bounds, dispute binding) are enforced by validateClaim in addition to JSON Schema.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "entityName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "metricId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "metricName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "metricDefinition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "definitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["USD", "USD_million", "USD_billion", "count", "percent"]
+        },
+        "reportingPeriod": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            },
+            "start": {
+              "type": "string",
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "(?:Z|[+-]\\d{2}:\\d{2})$",
+              "description": "ISO-8601 instant string with explicit UTC offset; full calendar validity and leap-second (:60) rejection are enforced at runtime."
+            },
+            "end": {
+              "type": "string",
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "(?:Z|[+-]\\d{2}:\\d{2})$",
+              "description": "ISO-8601 instant string with explicit UTC offset; full calendar validity and leap-second (:60) rejection are enforced at runtime."
+            },
+            "calendar": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": ["id", "start", "end", "calendar"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "entityId",
+        "entityName",
+        "metricId",
+        "metricName",
+        "metricDefinition",
+        "definitionId",
+        "unit",
+        "reportingPeriod"
+      ],
+      "additionalProperties": false
+    },
+    "condition": {
+      "type": "object",
+      "properties": {
+        "comparator": {
+          "type": "string",
+          "enum": [">", ">=", "<", "<=", "==", "!="]
+        },
+        "strike": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d*[1-9])?$",
+          "not": {
+            "const": "-0"
+          },
+          "description": "Canonical base-10 decimal string (max 128 characters; no exponent, no trailing fractional zeros, no -0)."
+        }
+      },
+      "required": ["comparator", "strike"],
+      "additionalProperties": false
+    },
+    "sources": {
+      "minItems": 1,
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "replaces": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": ["id", "name", "priority"],
+        "additionalProperties": false
+      }
+    },
+    "timing": {
+      "type": "object",
+      "properties": {
+        "observationStart": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "(?:Z|[+-]\\d{2}:\\d{2})$",
+          "description": "ISO-8601 instant string with explicit UTC offset; full calendar validity and leap-second (:60) rejection are enforced at runtime."
+        },
+        "observationEnd": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "(?:Z|[+-]\\d{2}:\\d{2})$",
+          "description": "ISO-8601 instant string with explicit UTC offset; full calendar validity and leap-second (:60) rejection are enforced at runtime."
+        },
+        "publicationDeadline": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "(?:Z|[+-]\\d{2}:\\d{2})$",
+          "description": "ISO-8601 instant string with explicit UTC offset; full calendar validity and leap-second (:60) rejection are enforced at runtime."
+        },
+        "determinationAt": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "(?:Z|[+-]\\d{2}:\\d{2})$",
+          "description": "ISO-8601 instant string with explicit UTC offset; full calendar validity and leap-second (:60) rejection are enforced at runtime."
+        },
+        "settlementAt": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "(?:Z|[+-]\\d{2}:\\d{2})$",
+          "description": "ISO-8601 instant string with explicit UTC offset; full calendar validity and leap-second (:60) rejection are enforced at runtime."
+        }
+      },
+      "required": [
+        "observationStart",
+        "observationEnd",
+        "publicationDeadline",
+        "determinationAt",
+        "settlementAt"
+      ],
+      "additionalProperties": false
+    },
+    "policies": {
+      "type": "object",
+      "properties": {
+        "missingData": {
+          "type": "string",
+          "enum": ["review", "yes", "no"]
+        },
+        "latePublication": {
+          "type": "string",
+          "enum": ["acceptUntilDetermination", "reject", "review"]
+        },
+        "sourceConflict": {
+          "type": "string",
+          "enum": ["precedence", "review"]
+        },
+        "corrections": {
+          "type": "string",
+          "enum": ["freezeAtDetermination", "latestUntilSettlement", "review"]
+        },
+        "sourceReplacement": {
+          "type": "string",
+          "enum": ["fallback", "review"]
+        },
+        "metricDiscontinuation": {
+          "type": "string",
+          "enum": ["review", "yes", "no"]
+        },
+        "definitionDrift": {
+          "type": "string",
+          "enum": ["review", "yes", "no"]
+        },
+        "calendarChange": {
+          "type": "string",
+          "enum": ["review", "yes", "no"]
+        },
+        "corporateAction": {
+          "type": "string",
+          "enum": ["review", "yes", "no"]
+        },
+        "provisional": {
+          "type": "string",
+          "enum": ["finalOnly", "accept", "review"]
+        },
+        "units": {
+          "type": "string",
+          "enum": ["exact", "convertUSD"]
+        },
+        "rounding": {
+          "type": "object",
+          "properties": {
+            "decimalPlaces": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 36
+            },
+            "mode": {
+              "type": "string",
+              "enum": ["halfEven", "halfUp", "truncate"]
+            }
+          },
+          "required": ["decimalPlaces", "mode"],
+          "additionalProperties": false
+        },
+        "dispute": {
+          "type": "object",
+          "properties": {
+            "processId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": ["processId", "description"],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "payout": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "const": "USD"
+        },
+        "yes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d*[1-9])?$",
+          "not": {
+            "const": "-0"
+          },
+          "description": "Canonical base-10 decimal string (max 128 characters; no exponent, no trailing fractional zeros, no -0)."
+        },
+        "no": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d*[1-9])?$",
+          "not": {
+            "const": "-0"
+          },
+          "description": "Canonical base-10 decimal string (max 128 characters; no exponent, no trailing fractional zeros, no -0)."
+        }
+      },
+      "required": ["currency", "yes", "no"],
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["synthetic", "normalized-public"]
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "documentTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "retrievedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "(?:Z|[+-]\\d{2}:\\d{2})$",
+          "description": "ISO-8601 instant string with explicit UTC offset; full calendar validity and leap-second (:60) rejection are enforced at runtime."
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "normalizedFields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "interpretation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "kind",
+        "publisher",
+        "documentTitle",
+        "normalizedFields",
+        "interpretation"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "reference",
+    "condition",
+    "sources",
+    "timing",
+    "policies",
+    "payout"
+  ],
+  "additionalProperties": false
+}

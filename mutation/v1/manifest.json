@@ -1,0 +1,566 @@
+{
+  "catalogueVersion": "1.0",
+  "schemaVersion": "1.0",
+  "mutants": [
+    {
+      "id": "CMP001",
+      "category": "comparator",
+      "description": "Strict greater-than (>) treated as greater-than-or-equal (>=).",
+      "rationale": "Classic off-by-one boundary error making strict threshold strikes inclusive.",
+      "targetRule": "compareCondition '>' strict inequality",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    case '>':\n      return comparison > 0;",
+          "replacement": "    case '>':\n      return comparison >= 0;"
+        }
+      ]
+    },
+    {
+      "id": "CMP002",
+      "category": "comparator",
+      "description": "Greater-than-or-equal (>=) treated as strict greater-than (>).",
+      "rationale": "Classic off-by-one boundary error excluding exact-strike equality.",
+      "targetRule": "compareCondition '>=' inclusive inequality",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    case '>=':\n      return comparison >= 0;",
+          "replacement": "    case '>=':\n      return comparison > 0;"
+        }
+      ]
+    },
+    {
+      "id": "CMP003",
+      "category": "comparator",
+      "description": "Strict less-than (<) treated as less-than-or-equal (<=).",
+      "rationale": "Classic off-by-one boundary error on upper-bound contracts.",
+      "targetRule": "compareCondition '<' strict inequality",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    case '<':\n      return comparison < 0;",
+          "replacement": "    case '<':\n      return comparison <= 0;"
+        }
+      ]
+    },
+    {
+      "id": "CMP004",
+      "category": "comparator",
+      "description": "Less-than-or-equal (<=) treated as strict less-than (<).",
+      "rationale": "Classic off-by-one boundary error excluding exact equality under <=.",
+      "targetRule": "compareCondition '<=' inclusive inequality",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    case '<=':\n      return comparison <= 0;",
+          "replacement": "    case '<=':\n      return comparison < 0;"
+        }
+      ]
+    },
+    {
+      "id": "CMP005",
+      "category": "comparator",
+      "description": "Equality (==) accepts greater-than-or-equal (>=).",
+      "rationale": "Mishandling comparison === 0 sign check as >= 0.",
+      "targetRule": "compareCondition '==' exact equality",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    case '==':\n      return comparison === 0;",
+          "replacement": "    case '==':\n      return comparison >= 0;"
+        }
+      ]
+    },
+    {
+      "id": "CMP006",
+      "category": "comparator",
+      "description": "Inequality (!=) accepts only strictly greater (>).",
+      "rationale": "Confusing non-zero comparison result with positive comparison result.",
+      "targetRule": "compareCondition '!=' exact inequality",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    case '!=':\n      return comparison !== 0;",
+          "replacement": "    case '!=':\n      return comparison > 0;"
+        }
+      ]
+    },
+    {
+      "id": "TIME001",
+      "category": "temporal",
+      "description": "Ignore observation publishedAt cutoff check when availableAt is within cutoff.",
+      "rationale": "Assuming retrieval timestamp implies prior publication, admitting future-dated publications.",
+      "targetRule": "Observation visibility requires publishedAt <= cutoff",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  const visibleObservations = evidence.data.observations.filter(\n    (observation) =>\n      compareTime(observation.publishedAt, cutoff) <= 0 &&\n      compareTime(observation.availableAt, cutoff) <= 0,\n  );",
+          "replacement": "  const visibleObservations = evidence.data.observations.filter(\n    (observation) => compareTime(observation.availableAt, cutoff) <= 0,\n  );"
+        }
+      ]
+    },
+    {
+      "id": "TIME002",
+      "category": "temporal",
+      "description": "Ignore observation availableAt cutoff check when publishedAt is within cutoff.",
+      "rationale": "Filtering only by publishedAt allows retroactive insertion of late-retrieved historical publications.",
+      "targetRule": "Observation visibility requires availableAt <= cutoff",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  const visibleObservations = evidence.data.observations.filter(\n    (observation) =>\n      compareTime(observation.publishedAt, cutoff) <= 0 &&\n      compareTime(observation.availableAt, cutoff) <= 0,\n  );",
+          "replacement": "  const visibleObservations = evidence.data.observations.filter(\n    (observation) => compareTime(observation.publishedAt, cutoff) <= 0,\n  );"
+        }
+      ]
+    },
+    {
+      "id": "TIME003",
+      "category": "temporal",
+      "description": "Treat publicationDeadline as exclusive (>= 0) rather than inclusive (> 0).",
+      "rationale": "Off-by-one boundary rejecting an observation published at exact publicationDeadline.",
+      "targetRule": "Publication at exact publicationDeadline is on-time",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    if (\n      compareTime(observation.publishedAt, spec.timing.publicationDeadline) > 0\n    ) {",
+          "replacement": "    if (\n      compareTime(observation.publishedAt, spec.timing.publicationDeadline) >= 0\n    ) {"
+        }
+      ]
+    },
+    {
+      "id": "TIME004",
+      "category": "temporal",
+      "description": "Treat settlementAt eligibility as exclusive (<= 0 remains PENDING).",
+      "rationale": "Off-by-one boundary failing to mature a contract at exact settlementAt.",
+      "targetRule": "Settlement eligibility starts inclusively at timing.settlementAt",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  if (compareTime(decisionAt, spec.timing.settlementAt) < 0)\n    return result('PENDING', REASON_CODES.SETTLEMENT_NOT_ELIGIBLE);",
+          "replacement": "  if (compareTime(decisionAt, spec.timing.settlementAt) <= 0)\n    return result('PENDING', REASON_CODES.SETTLEMENT_NOT_ELIGIBLE);"
+        }
+      ]
+    },
+    {
+      "id": "TIME005",
+      "category": "temporal",
+      "description": "Ignore historical EvaluationContext.settlementAttemptAt and always use asOf.",
+      "rationale": "Forgetting optional historical attempt time in decisionAt selection.",
+      "targetRule": "decisionAt uses settlementAttemptAt when provided",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  const decisionAt = context.data.settlementAttemptAt ?? context.data.asOf;",
+          "replacement": "  const decisionAt = context.data.asOf;"
+        }
+      ]
+    },
+    {
+      "id": "TIME006",
+      "category": "temporal",
+      "description": "Stop rejecting :60 leap-second timestamps so Temporal coerces them to :59.",
+      "rationale": "Delegating timestamp parsing directly to Temporal.Instant.from without leap-second guard.",
+      "targetRule": "Unsupported :60 leap seconds are rejected rather than coerced to :59",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression"],
+      "patches": [
+        {
+          "file": "src/time.ts",
+          "target": "  if (/[Tt ]\\d{2}:?\\d{2}:?60(?:[.,]|Z|[+-])/.test(value))\n    throw new RangeError('Leap-second timestamps are unsupported');",
+          "replacement": "  // Leap-second guard removed"
+        }
+      ]
+    },
+    {
+      "id": "AUTH001",
+      "category": "source-authority",
+      "description": "Reverse source priority order so higher priority numbers override priority 1.",
+      "rationale": "Confusing larger priority numbers with higher authority.",
+      "targetRule": "Lower priority integer denotes higher authority",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  const sources = [...spec.sources].sort((a, b) => a.priority - b.priority);",
+          "replacement": "  const sources = [...spec.sources].sort((a, b) => b.priority - a.priority);"
+        }
+      ]
+    },
+    {
+      "id": "AUTH002",
+      "category": "source-authority",
+      "description": "Silently apply priority precedence when policies.sourceConflict is omitted.",
+      "rationale": "Assuming source priority numbers implicitly authorize conflict resolution without an explicit policy.",
+      "targetRule": "Missing policies.sourceConflict resolves UNDEFINED on disagreement",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  if (policies.sourceConflict === 'precedence') {",
+          "replacement": "  if (policies.sourceConflict !== 'review') {"
+        }
+      ]
+    },
+    {
+      "id": "AUTH003",
+      "category": "source-authority",
+      "description": "Activate replacement sources without requiring predecessor unavailability event.",
+      "rationale": "Treating declared backup sources as active concurrent sources.",
+      "targetRule": "Replacement source activates only after predecessor outage/replacement",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    if (activated && policies.sourceReplacement === 'fallback')\n      active.add(source.id);",
+          "replacement": "    void activated;\n    if (policies.sourceReplacement === 'fallback')\n      active.add(source.id);"
+        }
+      ]
+    },
+    {
+      "id": "AUTH004",
+      "category": "source-authority",
+      "description": "Admit observations published/available after a source outage or replacement event.",
+      "rationale": "Checking only event existence without rejecting post-outage observations from the unavailable source.",
+      "targetRule": "Observations available after source outage are rejected",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "      applicableEvents.some(\n        (event) =>\n          (event.type === 'sourceOutage' ||\n            event.type === 'sourceReplacement') &&\n          event.sourceId === observation.sourceId &&\n          compareTime(observation.availableAt, event.occurredAt) > 0,\n      )",
+          "replacement": "      false"
+        }
+      ]
+    },
+    {
+      "id": "AUTH005",
+      "category": "source-authority",
+      "description": "Allow lower-priority source outages to trigger contingency checks over higher-priority authority.",
+      "rationale": "Forgetting to scope outage contingency handling by governing authority priority.",
+      "targetRule": "Lower-priority outages do not override valid higher-priority authority",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    if (\n      authorityId !== undefined &&\n      sources.find((s) => s.id === authorityId)!.priority < eventPriority\n    )\n      continue;",
+          "replacement": "    void eventPriority;"
+        }
+      ]
+    },
+    {
+      "id": "REV001",
+      "category": "revision",
+      "description": "Ignore revises links and leave superseded parent observations active.",
+      "rationale": "Omitting ancestor suppression so old and revised observations collide as conflicting heads.",
+      "targetRule": "Valid revision supersedes its ancestor chain",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  candidates = candidates.filter((o) => !superseded.has(o.id));",
+          "replacement": "  void superseded;"
+        }
+      ]
+    },
+    {
+      "id": "REV002",
+      "category": "revision",
+      "description": "Skip coalescing equivalent observations with different ingestion IDs.",
+      "rationale": "Deduplicating only by observation.id lets duplicated base records resurrect superseded values.",
+      "targetRule": "Equivalent ingestion aliases coalesce before revision selection",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "stateful"],
+      "patches": [
+        {
+          "file": "src/evidence.ts",
+          "target": "    const representative = representatives.get(key);",
+          "replacement": "    const representative = undefined;"
+        }
+      ]
+    },
+    {
+      "id": "REV003",
+      "category": "revision",
+      "description": "Ignore missing parent or cross-source revision ancestry integrity errors.",
+      "rationale": "Breaking silently on missing/invalid revision parents instead of returning EVIDENCE_INTEGRITY.",
+      "targetRule": "Malformed revision chains resolve UNDEFINED / EVIDENCE_INTEGRITY",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "      if (\n        !parent ||\n        visited.has(parent.id) ||\n        parent.sourceId !== child.sourceId ||\n        (parent.unit !== child.unit &&\n          !(\n            policies.units === 'convertUSD' &&\n            usdPowers[parent.unit] !== undefined &&\n            usdPowers[child.unit] !== undefined\n          )) ||\n        compareTime(parent.publishedAt, child.publishedAt) > 0 ||\n        compareTime(parent.availableAt, child.availableAt) > 0\n      )\n        return result('UNDEFINED', REASON_CODES.EVIDENCE_INTEGRITY);",
+          "replacement": "      if (!parent || visited.has(parent.id)) break;"
+        }
+      ]
+    },
+    {
+      "id": "REV004",
+      "category": "revision",
+      "description": "Allow backward-in-time revision chains where parent timestamps exceed child timestamps.",
+      "rationale": "Omitting temporal monotonicity check between revision parent and child.",
+      "targetRule": "Revision ancestry timestamps must be non-decreasing",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "        compareTime(parent.publishedAt, child.publishedAt) > 0 ||\n        compareTime(parent.availableAt, child.availableAt) > 0\n      )",
+          "replacement": "        false\n      )"
+        }
+      ]
+    },
+    {
+      "id": "REV005",
+      "category": "revision",
+      "description": "Short-circuit to CORRECTION_REVIEW before validating all revision chains.",
+      "rationale": "Early return on corrections = review masks malformed sibling chains (order-dependent bug).",
+      "targetRule": "All candidate revision chains are integrity-checked prior to correction review",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  // Revisions are explicit graph edges, never an inference from array order or timestamps.\n  const correctionIds: string[] = [];\n  for (const observation of candidates.filter((o) => o.revises !== undefined)) {",
+          "replacement": "  // Revisions are explicit graph edges, never an inference from array order or timestamps.\n  const correctionIds: string[] = candidates\n    .filter((o) => o.revises !== undefined)\n    .map((o) => o.id);\n  if (correctionIds.length && policies.corrections === 'review') {\n    evidenceUsed = correctionIds;\n    return result('REVIEW_REQUIRED', REASON_CODES.CORRECTION_REVIEW, spec);\n  }\n  for (const observation of candidates.filter((o) => o.revises !== undefined)) {"
+        }
+      ]
+    },
+    {
+      "id": "FIN001",
+      "category": "finality",
+      "description": "Use settlementAt cutoff even when corrections = freezeAtDetermination.",
+      "rationale": "Conflating determination freeze with settlement cutoff admits post-determination revisions.",
+      "targetRule": "freezeAtDetermination fixes evidence cutoff at timing.determinationAt",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  const cutoff =\n    policies.corrections === 'freezeAtDetermination'\n      ? spec.timing.determinationAt\n      : policies.corrections === 'latestUntilSettlement' ||\n          policies.corrections === 'review'\n        ? spec.timing.settlementAt\n        : decisionAt;",
+          "replacement": "  const cutoff =\n    policies.corrections === 'freezeAtDetermination' ||\n    policies.corrections === 'latestUntilSettlement' ||\n    policies.corrections === 'review'\n      ? spec.timing.settlementAt\n      : decisionAt;"
+        }
+      ]
+    },
+    {
+      "id": "FIN002",
+      "category": "finality",
+      "description": "Use floating decisionAt (asOf) as evidence cutoff regardless of correction policy.",
+      "rationale": "Failing to freeze evidence at cutoff lets post-settlement evidence reopen terminal outcomes.",
+      "targetRule": "Terminal outcomes remain final under fixed cutoffs",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  const cutoff =\n    policies.corrections === 'freezeAtDetermination'\n      ? spec.timing.determinationAt\n      : policies.corrections === 'latestUntilSettlement' ||\n          policies.corrections === 'review'\n        ? spec.timing.settlementAt\n        : decisionAt;",
+          "replacement": "  const cutoff = decisionAt;"
+        }
+      ]
+    },
+    {
+      "id": "FIN003",
+      "category": "finality",
+      "description": "Freeze latestUntilSettlement at determinationAt instead of settlementAt.",
+      "rationale": "Treating latestUntilSettlement identically to freezeAtDetermination drops eligible pre-settlement restatements.",
+      "targetRule": "latestUntilSettlement admits corrections available up to timing.settlementAt",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "  const cutoff =\n    policies.corrections === 'freezeAtDetermination'\n      ? spec.timing.determinationAt\n      : policies.corrections === 'latestUntilSettlement' ||\n          policies.corrections === 'review'\n        ? spec.timing.settlementAt\n        : decisionAt;",
+          "replacement": "  const cutoff =\n    policies.corrections === 'freezeAtDetermination' ||\n    policies.corrections === 'latestUntilSettlement'\n      ? spec.timing.determinationAt\n      : policies.corrections === 'review'\n        ? spec.timing.settlementAt\n        : decisionAt;"
+        }
+      ]
+    },
+    {
+      "id": "FIN004",
+      "category": "finality",
+      "description": "Allow acceptUntilDetermination to admit publications after determinationAt.",
+      "rationale": "Omitting the determinationAt cap in latePublication = acceptUntilDetermination.",
+      "targetRule": "acceptUntilDetermination rejects publications after timing.determinationAt",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "      if (\n        policies.latePublication === 'reject' ||\n        compareTime(observation.publishedAt, spec.timing.determinationAt) > 0\n      ) {",
+          "replacement": "      if (policies.latePublication === 'reject') {"
+        }
+      ]
+    },
+    {
+      "id": "ROUND001",
+      "category": "numeric-rounding",
+      "description": "Round ties using halfUp when halfEven is configured.",
+      "rationale": "Implementing banker's halfEven rounding with standard halfUp tie-breaking.",
+      "targetRule": "roundDecimal halfEven rounds exact ties to even digit",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "oracle"],
+      "patches": [
+        {
+          "file": "src/decimal.ts",
+          "target": "        (mode === 'halfUp' || quotient % 2n !== 0n)))",
+          "replacement": "        (mode === 'halfUp' || mode === 'halfEven' || quotient % 2n !== 0n)))"
+        }
+      ]
+    },
+    {
+      "id": "ROUND002",
+      "category": "numeric-rounding",
+      "description": "Skip contractual rounding on normalized observations.",
+      "rationale": "Comparing raw unrounded observation values against strike when policies.rounding is specified.",
+      "targetRule": "policies.rounding transforms observation value prior to comparison",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    if (policies.rounding) {\n      value = roundDecimal(\n        value,\n        policies.rounding.decimalPlaces,\n        policies.rounding.mode,\n      );",
+          "replacement": "    if (policies.rounding) {\n      void roundDecimal;"
+        }
+      ]
+    },
+    {
+      "id": "UNIT001",
+      "category": "unit",
+      "description": "Use wrong USD_million power of ten (10^3 instead of 10^6).",
+      "rationale": "Misconfigured unit scaling table shifts USD_million by thousands rather than millions.",
+      "targetRule": "USD_million equals 10^6 USD",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression"],
+      "patches": [
+        {
+          "file": "src/evidence.ts",
+          "target": "    USD_million: 6,",
+          "replacement": "    USD_million: 3,"
+        }
+      ]
+    },
+    {
+      "id": "UNIT002",
+      "category": "unit",
+      "description": "Silently convert USD scales even when policies.units is omitted.",
+      "rationale": "Assuming USD unit conversion is always enabled unless policies.units === 'exact'.",
+      "targetRule": "Missing policies.units resolves UNDEFINED when scale conversion is needed",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "      if (\n        policies.units === undefined &&\n        from !== undefined &&\n        to !== undefined\n      ) {\n        evidenceUsed = [observation.id];\n        return result('UNDEFINED', REASON_CODES.UNIT_POLICY_MISSING);\n      }\n      if (\n        policies.units !== 'convertUSD' ||\n        from === undefined ||\n        to === undefined\n      ) {",
+          "replacement": "      if (\n        policies.units === 'exact' ||\n        from === undefined ||\n        to === undefined\n      ) {"
+        }
+      ]
+    },
+    {
+      "id": "DEC001",
+      "category": "numeric-rounding",
+      "description": "Compare decimals via IEEE-754 Number instead of exact bigint arithmetic.",
+      "rationale": "Common JavaScript mistake losing precision above 2^53 (Number.MAX_SAFE_INTEGER).",
+      "targetRule": "Decimal comparison must remain exact beyond IEEE-754 float precision",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression", "oracle"],
+      "patches": [
+        {
+          "file": "src/decimal.ts",
+          "target": "export function compareDecimal(a: string, b: string): -1 | 0 | 1 {\n  const x = parse(a);\n  const y = parse(b);\n  const scale = Math.max(x.scale, y.scale);\n  const left = x.coefficient * 10n ** BigInt(scale - x.scale);\n  const right = y.coefficient * 10n ** BigInt(scale - y.scale);\n  return left < right ? -1 : left > right ? 1 : 0;\n}",
+          "replacement": "export function compareDecimal(a: string, b: string): -1 | 0 | 1 {\n  const x = Number(a);\n  const y = Number(b);\n  return x < y ? -1 : x > y ? 1 : 0;\n}"
+        }
+      ]
+    },
+    {
+      "id": "VAL001",
+      "category": "validation-policy",
+      "description": "Fall through missing policies.missingData to implicit NO instead of UNDEFINED.",
+      "rationale": "Defaulting absent missingData policy to NO silently creates an unauthorized settlement.",
+      "targetRule": "Missing policies.missingData resolves UNDEFINED / MISSING_DATA_POLICY_MISSING",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "      default:\n        return result('UNDEFINED', REASON_CODES.MISSING_DATA_POLICY_MISSING);",
+          "replacement": "      default:\n        return result('NO', REASON_CODES.MISSING_DATA_OUTCOME, spec);"
+        }
+      ]
+    },
+    {
+      "id": "VAL002",
+      "category": "validation-policy",
+      "description": "Accept provisional evidence even when policies.provisional is finalOnly.",
+      "rationale": "Omitting the final-status filter allows provisional releases to settle final-only contracts.",
+      "targetRule": "provisional = finalOnly excludes provisional observations",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "stateful"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    candidates = candidates.filter((o) => o.status === 'final');",
+          "replacement": "    void candidates;"
+        }
+      ]
+    },
+    {
+      "id": "VAL003",
+      "category": "validation-policy",
+      "description": "Allow cyclic source replacement graphs during static spec validation.",
+      "rationale": "Breaking out of cycle check without reporting CL003 validation error.",
+      "targetRule": "validateClaim rejects cyclic source replacement graphs",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["conformance", "regression", "property"],
+      "patches": [
+        {
+          "file": "src/validation.ts",
+          "target": "      if (visited.has(next)) {\n        add(FINDING_CODES.CL003, 'sources', 'Cyclic source replacement graph');\n        break;\n      }",
+          "replacement": "      if (visited.has(next)) {\n        break;\n      }"
+        }
+      ]
+    },
+    {
+      "id": "VAL004",
+      "category": "validation-policy",
+      "description": "Auto-resolve contingency review routes to terminal NO instead of REVIEW_REQUIRED.",
+      "rationale": "Incorrectly settling a review contingency branch as NO.",
+      "targetRule": "Contingency review policy returns non-terminal REVIEW_REQUIRED",
+      "expectedStatus": "KILLED",
+      "expectedLayers": ["regression", "property"],
+      "patches": [
+        {
+          "file": "src/resolver.ts",
+          "target": "    if (routes.some((route) => route.action === 'review'))\n      return result('REVIEW_REQUIRED', REASON_CODES.CONTINGENCY_REVIEW, spec);",
+          "replacement": "    if (routes.some((route) => route.action === 'review'))\n      return result('NO', REASON_CODES.CONTINGENCY_OUTCOME, spec);"
+        }
+      ]
+    }
+  ]
+}

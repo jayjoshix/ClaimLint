@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claimlint.dev/schemas/v1/scenario-result.schema.json",
+  "title": "ScenarioResult",
+  "description": "Execution summary for one named adversarial scenario in a ClaimLint CheckReport.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "intent": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "DEFINED_REVIEW", "SKIPPED"]
+    },
+    "resolution": {
+      "type": "object",
+      "properties": {
+        "engineVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "PENDING",
+            "REVIEW_REQUIRED",
+            "UNDEFINED",
+            "INVALID_SPEC"
+          ]
+        },
+        "terminal": {
+          "type": "boolean"
+        },
+        "payout": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "const": "USD"
+            },
+            "amount": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d*[1-9])?$",
+              "not": {
+                "const": "-0"
+              },
+              "description": "Canonical base-10 decimal string (max 128 characters; no exponent, no trailing fractional zeros, no -0)."
+            }
+          },
+          "required": ["currency", "amount"],
+          "additionalProperties": false
+        },
+        "reviewProcessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "reasonCodes": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidenceUsed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          }
+        },
+        "trace": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "data": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": ["code", "data"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "engineVersion",
+        "status",
+        "terminal",
+        "reasonCodes",
+        "evidenceUsed",
+        "trace"
+      ],
+      "additionalProperties": false
+    },
+    "comparisonResolution": {
+      "type": "object",
+      "properties": {
+        "engineVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "PENDING",
+            "REVIEW_REQUIRED",
+            "UNDEFINED",
+            "INVALID_SPEC"
+          ]
+        },
+        "terminal": {
+          "type": "boolean"
+        },
+        "payout": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "const": "USD"
+            },
+            "amount": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d*[1-9])?$",
+              "not": {
+                "const": "-0"
+              },
+              "description": "Canonical base-10 decimal string (max 128 characters; no exponent, no trailing fractional zeros, no -0)."
+            }
+          },
+          "required": ["currency", "amount"],
+          "additionalProperties": false
+        },
+        "reviewProcessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "reasonCodes": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidenceUsed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          }
+        },
+        "trace": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "data": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": ["code", "data"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "engineVersion",
+        "status",
+        "terminal",
+        "reasonCodes",
+        "evidenceUsed",
+        "trace"
+      ],
+      "additionalProperties": false
+    },
+    "propertyFailures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "DETERMINISM",
+          "ORDER_INVARIANCE",
+          "TERMINAL_UNIQUENESS",
+          "TOTALITY",
+          "FINALITY",
+          "TEMPORAL_INTEGRITY",
+          "SOURCE_PRECEDENCE",
+          "EXACT_BOUNDARY",
+          "PAYOUT_BOUNDS",
+          "UNIT_SAFETY",
+          "IDEMPOTENCE",
+          "FALLBACK_TERMINATION"
+        ]
+      }
+    }
+  },
+  "required": ["id", "intent", "status", "propertyFailures"],
+  "additionalProperties": false
+}

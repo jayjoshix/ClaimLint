@@ -1,0 +1,24 @@
+{
+  "corpusVersion": "1.0",
+  "id": "pending-before-settlement",
+  "category": "timing-eligibility",
+  "description": "Evaluation before timing.settlementAt returns PENDING even when observations are present.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "1aa72e74b70484516b53e56948fec591c9863413d621c0a2eedb7f55aabc0e48",
+    "evaluationContext": "653ee1d57e3e3c2da4d8d7779719126058022ce2e64563bd8a682d3e86b7ba76",
+    "semanticResolution": "bf36ac139493e9470706f7e798ef51ce09c0661a2dab217b44fc640468bd8d0e"
+  },
+  "resolution": {
+    "status": "PENDING",
+    "terminal": false,
+    "reasonCodes": ["SETTLEMENT_NOT_ELIGIBLE"],
+    "evidenceUsed": []
+  }
+}

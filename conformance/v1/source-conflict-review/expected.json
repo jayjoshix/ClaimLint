@@ -1,0 +1,25 @@
+{
+  "corpusVersion": "1.0",
+  "id": "source-conflict-review",
+  "category": "source-conflict",
+  "description": "Disagreeing observations across sources route to named dispute review under sourceConflict=review.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "2c165c131ae009173c01bc228569a2dca28dea026b25d781ba6564c372cb4b01",
+    "evidenceSet": "406450d2eec3db55ceacd97da4a13e5faf4e237a353baf739ca8e3ea83218f2d",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "ea899061b9f56694dc66103137bcafbbb3f607cd8e9eece91fce70f553b9dc90"
+  },
+  "resolution": {
+    "status": "REVIEW_REQUIRED",
+    "terminal": false,
+    "reasonCodes": ["SOURCE_CONFLICT_REVIEW"],
+    "evidenceUsed": ["obs-primary", "obs-secondary"],
+    "reviewProcessId": "conformance-review-v1"
+  }
+}

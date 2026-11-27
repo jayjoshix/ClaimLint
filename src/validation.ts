@@ -3,6 +3,7 @@ import {
   type ClaimSpecV1,
   type ValidationIssue,
 } from './model.js';
+import { FINDING_CODES } from './codes.js';
 import { compareDecimal } from './decimal.js';
 import { compareTime } from './time.js';
 import { lexical } from './canonical.js';
@@ -18,7 +19,7 @@ export function validateClaim(input: unknown): ValidationResult {
       valid: false,
       issues: parsed.error.issues
         .map((issue) => ({
-          code: 'CL001',
+          code: FINDING_CODES.CL001,
           path: issue.path.join('.'),
           message: issue.message,
         }))
@@ -33,14 +34,22 @@ export function validateClaim(input: unknown): ValidationResult {
   const replacements = new Set<string>();
   for (const source of spec.sources) {
     if (ids.has(source.id))
-      add('CL002', 'sources', `Duplicate source ID: ${source.id}`);
+      add(FINDING_CODES.CL002, 'sources', `Duplicate source ID: ${source.id}`);
     if (priorities.has(source.priority))
-      add('CL002', 'sources', `Duplicate source priority: ${source.priority}`);
+      add(
+        FINDING_CODES.CL002,
+        'sources',
+        `Duplicate source priority: ${source.priority}`,
+      );
     ids.add(source.id);
     priorities.add(source.priority);
     if (source.replaces) {
       if (replacements.has(source.replaces))
-        add('CL002', 'sources', `Multiple replacements for ${source.replaces}`);
+        add(
+          FINDING_CODES.CL002,
+          'sources',
+          `Multiple replacements for ${source.replaces}`,
+        );
       replacements.add(source.replaces);
     }
   }
@@ -49,11 +58,11 @@ export function validateClaim(input: unknown): ValidationResult {
     let next = source.replaces;
     while (next !== undefined) {
       if (!ids.has(next)) {
-        add('CL002', 'sources', `Unknown replaced source: ${next}`);
+        add(FINDING_CODES.CL002, 'sources', `Unknown replaced source: ${next}`);
         break;
       }
       if (visited.has(next)) {
-        add('CL003', 'sources', 'Cyclic source replacement graph');
+        add(FINDING_CODES.CL003, 'sources', 'Cyclic source replacement graph');
         break;
       }
       visited.add(next);
@@ -73,7 +82,7 @@ export function validateClaim(input: unknown): ValidationResult {
     compareTime(t.observationStart, t.observationEnd) === 0
   ) {
     add(
-      'CL003',
+      FINDING_CODES.CL003,
       'timing',
       'Require observationStart < observationEnd <= publicationDeadline <= determinationAt <= settlementAt',
     );
@@ -84,7 +93,7 @@ export function validateClaim(input: unknown): ValidationResult {
     compareTime(period.end, t.observationEnd) !== 0
   )
     add(
-      'CL003',
+      FINDING_CODES.CL003,
       'reference.reportingPeriod',
       'Reporting period bounds must equal the observation interval',
     );
@@ -95,11 +104,15 @@ export function validateClaim(input: unknown): ValidationResult {
     compareDecimal(spec.payout.no, '1') > 0 ||
     compareDecimal(spec.payout.yes, spec.payout.no) === 0
   ) {
-    add('CL001', 'payout', 'Require distinct USD binary payouts in [0, 1]');
+    add(
+      FINDING_CODES.CL001,
+      'payout',
+      'Require distinct USD binary payouts in [0, 1]',
+    );
   }
   if (Object.values(spec.policies).includes('review') && !spec.policies.dispute)
     add(
-      'CL003',
+      FINDING_CODES.CL003,
       'policies.dispute',
       'Review policies require a named dispute process',
     );
@@ -108,7 +121,7 @@ export function validateClaim(input: unknown): ValidationResult {
     !['USD', 'USD_million', 'USD_billion'].includes(spec.reference.unit)
   )
     add(
-      'CL003',
+      FINDING_CODES.CL003,
       'policies.units',
       'USD scale conversion requires a USD reference unit',
     );
@@ -117,7 +130,7 @@ export function validateClaim(input: unknown): ValidationResult {
     (!spec.provenance.retrievedAt || !spec.provenance.reference)
   )
     add(
-      'CL001',
+      FINDING_CODES.CL001,
       'provenance',
       'Public fixtures require retrieval instant and source reference',
     );

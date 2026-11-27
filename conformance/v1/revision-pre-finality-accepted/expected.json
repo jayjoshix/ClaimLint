@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "revision-pre-finality-accepted",
+  "category": "revision-finality",
+  "description": "A coherent revision published by publicationDeadline and available before determinationAt supersedes its predecessor under freezeAtDetermination.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "7359ffb3a1e7637c9d2b499e889186923f32fadcb0d9a1b4e7a86dedbb75d310",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "93571d8dd0b0adca74acad7f39c7eff4d6256a51140a504436bf1096696b5eef"
+  },
+  "resolution": {
+    "status": "NO",
+    "terminal": true,
+    "reasonCodes": ["CONDITION_EVALUATED"],
+    "evidenceUsed": ["obs-initial", "obs-revision"],
+    "payout": {
+      "currency": "USD",
+      "amount": "0"
+    }
+  }
+}

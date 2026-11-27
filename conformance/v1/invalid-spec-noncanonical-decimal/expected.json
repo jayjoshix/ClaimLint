@@ -1,0 +1,25 @@
+{
+  "corpusVersion": "1.0",
+  "id": "invalid-spec-noncanonical-decimal",
+  "category": "invalid-spec",
+  "description": "A noncanonical decimal strike (\"31.0\") fails schema and static validation (CL001) with INVALID_SPEC.",
+  "validation": {
+    "claimSchemaValid": false,
+    "claimValid": false,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true,
+    "expectedIssueCodes": ["CL001"]
+  },
+  "digests": {
+    "claimSpec": null,
+    "evidenceSet": "67df071ba64c249c458b645cd208718bd50c719c78314a5ef9cef2fc91b76089",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "6897cd69b98e01141e9f996ed887d98eafe403f982bdd04b48a157866f48c0b0"
+  },
+  "resolution": {
+    "status": "INVALID_SPEC",
+    "terminal": false,
+    "reasonCodes": ["SPEC_INVALID"],
+    "evidenceUsed": []
+  }
+}

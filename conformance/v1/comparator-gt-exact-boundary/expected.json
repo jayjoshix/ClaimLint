@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "comparator-gt-exact-boundary",
+  "category": "exact-boundary",
+  "description": "Comparator > resolves NO when normalized value equals strike exactly.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "6050ac4bb4ee22f6dd681257c1cb32e6d1f79ee91a2518f07e2be756958de01f",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "2ce4aefeb1b8429325356565aac2b542df9631477701f1e72171ae8c24e06eb2"
+  },
+  "resolution": {
+    "status": "NO",
+    "terminal": true,
+    "reasonCodes": ["CONDITION_EVALUATED"],
+    "evidenceUsed": ["obs-primary"],
+    "payout": {
+      "currency": "USD",
+      "amount": "0"
+    }
+  }
+}

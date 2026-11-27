@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "published-before-deadline",
+  "category": "evidence-availability",
+  "description": "Observation published and available exactly at publicationDeadline is eligible and settles YES.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "25982c433dd6038d4ca41df7b210774d975d0e3976a14b3adb7c760e8a608808",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "e8be96f8fa5b384806f46db777f9a2f964f1e6ad58543d60056c9640cb3b25e8"
+  },
+  "resolution": {
+    "status": "YES",
+    "terminal": true,
+    "reasonCodes": ["CONDITION_EVALUATED"],
+    "evidenceUsed": ["obs-primary"],
+    "payout": {
+      "currency": "USD",
+      "amount": "1"
+    }
+  }
+}

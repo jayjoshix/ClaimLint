@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "order-invariance-determinism",
+  "category": "determinism",
+  "description": "Out-of-order observations and explicit non-UTC offsets normalize deterministically to the same authority and outcome.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "8b82ba7f956b96133bd90678c7ea9ce8442222aa92f03b023a4c506d5b39b95e",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "ee12714e4ab309daee7ddfc91a1aefdb1a9a85e9579c0cf2cdb000a77201ed22"
+  },
+  "resolution": {
+    "status": "NO",
+    "terminal": true,
+    "reasonCodes": ["CONDITION_EVALUATED"],
+    "evidenceUsed": ["obs-primary-v1", "obs-primary-v2"],
+    "payout": {
+      "currency": "USD",
+      "amount": "0"
+    }
+  }
+}

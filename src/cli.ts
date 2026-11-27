@@ -2,6 +2,7 @@
 import { open } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { checkClaim, PROPERTY_IDS, type CheckReport } from './check.js';
+import { runConformance, type ConformanceReport } from './conformance.js';
 import {
   ENGINE_VERSION,
   EvidenceSetSchema,
@@ -22,10 +23,12 @@ Usage:
     [--settlement-at <timestamp>] [--format text|json]
   claimlint check <claim-file> [--runs <n>] [--seed <n>]
     [--property <ID> --path <shrink-path>] [--format text|json]
+  claimlint conformance [--case <id>] [--format text|json] [--json]
 
 Defaults: 1,000 runs per generated property; seed 18472941; text output.
 Timestamps require an explicit UTC offset. Inputs are limited to 8 MiB each.
-Exit codes: 0 defined execution/no counterexample; 1 semantic findings;
+Exit codes: 0 defined execution/no counterexample/all conformance passed;
+            1 semantic findings or conformance mismatch;
             2 invalid input, configuration, or tool failure/inconclusive run.
 Passing checks are not a formal proof of settlement correctness.
 `;
@@ -235,9 +238,23 @@ function formatCheck(report: CheckReport): string {
   return lines.join('\n');
 }
 
+function formatConformance(report: ConformanceReport): string {
+  const lines = [
+    `ClaimLint conformance v1 (corpus ${report.corpusVersion}, engine ${report.engineVersion})`,
+    '',
+  ];
+  for (const item of report.results) {
+    lines.push(`${item.status} ${item.id}`);
+    for (const failure of item.failures) lines.push(`  ${display(failure)}`);
+  }
+  lines.push('', `${report.passed} passed`, `${report.failed} failed`);
+  return lines.join('\n');
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   let json =
+    argv.includes('--json') ||
     argv.includes('--format=json') ||
     argv.some((arg, i) => arg === '--format' && argv[i + 1] === 'json');
   try {
@@ -246,7 +263,9 @@ async function main(): Promise<void> {
       allowPositionals: true,
       strict: true,
       options: {
-        format: { type: 'string', default: 'text' },
+        format: { type: 'string' },
+        json: { type: 'boolean' },
+        case: { type: 'string' },
         evidence: { type: 'string' },
         'as-of': { type: 'string' },
         'settlement-at': { type: 'string' },
@@ -258,9 +277,16 @@ async function main(): Promise<void> {
         version: { type: 'boolean' },
       },
     });
-    if (values.format !== 'text' && values.format !== 'json')
+    if (
+      values.format !== undefined &&
+      values.format !== 'text' &&
+      values.format !== 'json'
+    )
       throw new InputError('--format must be text or json');
-    json = values.format === 'json';
+    if (values.json && values.format === 'text')
+      throw new InputError('--json conflicts with --format text');
+    json = Boolean(values.json) || values.format === 'json';
+    const [command, file] = positionals;
     if (values.help || values.version) {
       const output = values.version ? ENGINE_VERSION : HELP;
       process.stdout.write(
@@ -268,7 +294,28 @@ async function main(): Promise<void> {
       );
       return;
     }
-    const [command, file] = positionals;
+    if (command === 'conformance') {
+      if (positionals.length !== 1)
+        throw new InputError(
+          'conformance does not take positional file arguments',
+        );
+      const allowed = new Set(['format', 'json', 'case']);
+      for (const key of Object.keys(values))
+        if (!allowed.has(key))
+          throw new InputError(`--${key} is not supported by conformance`);
+      const report = await runConformance(
+        values.case !== undefined ? { caseId: values.case } : {},
+      );
+      process.stdout.write(
+        json ? `${JSON.stringify(report)}\n` : `${formatConformance(report)}\n`,
+      );
+      process.exitCode = report.failed === 0 ? 0 : 1;
+      return;
+    }
+    if (values.json)
+      throw new InputError(
+        `--json is only supported by conformance; use --format json`,
+      );
     if (
       !command ||
       !['validate', 'resolve', 'check'].includes(command) ||
@@ -276,7 +323,7 @@ async function main(): Promise<void> {
       positionals.length !== 2
     )
       throw new InputError(
-        'Expected validate, resolve, or check and one claim file; use --help',
+        'Expected validate, resolve, check, or conformance; use --help',
       );
     const allowed =
       command === 'resolve'

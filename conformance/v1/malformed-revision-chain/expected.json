@@ -1,0 +1,24 @@
+{
+  "corpusVersion": "1.0",
+  "id": "malformed-revision-chain",
+  "category": "revision-finality",
+  "description": "An observation referencing an absent predecessor fails integrity validation with UNDEFINED / EVIDENCE_INTEGRITY.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "619cbf7d6db786b2a7e005d6716fb8d01f7f5fe3f2d509f70e6c2f81c123d07f",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "56c66290bc638d1692b479344c6495de4dd00377dafed1bf3dfca6febe8874a5"
+  },
+  "resolution": {
+    "status": "UNDEFINED",
+    "terminal": false,
+    "reasonCodes": ["EVIDENCE_INTEGRITY"],
+    "evidenceUsed": ["obs-rev"]
+  }
+}

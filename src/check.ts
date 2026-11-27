@@ -1,7 +1,10 @@
 import fc from 'fast-check';
 import { canonicalJson, digest } from './canonical.js';
+import { FINDING_CODES } from './codes.js';
+import { normalizeClaimSpec } from './identity.js';
 import {
   ENGINE_VERSION,
+  PROPERTY_IDS,
   type ClaimSpecV1,
   type EvidenceObservation,
   type Finding,
@@ -27,20 +30,7 @@ import { referenceCompare, referenceShift } from './reference.js';
 import { addSeconds, compareTime } from './time.js';
 import { validateClaim } from './validation.js';
 
-export const PROPERTY_IDS: readonly PropertyId[] = [
-  'DETERMINISM',
-  'ORDER_INVARIANCE',
-  'TERMINAL_UNIQUENESS',
-  'TOTALITY',
-  'FINALITY',
-  'TEMPORAL_INTEGRITY',
-  'SOURCE_PRECEDENCE',
-  'EXACT_BOUNDARY',
-  'PAYOUT_BOUNDS',
-  'UNIT_SAFETY',
-  'IDEMPOTENCE',
-  'FALLBACK_TERMINATION',
-];
+export { PROPERTY_IDS };
 export const DEFAULT_SEED = 18472941;
 export const DEFAULT_RUNS = 1000;
 
@@ -535,16 +525,18 @@ function probe(
 }
 
 function findingCode(property: PropertyId, result?: ResolutionResult): string {
-  if (property === 'FINALITY') return 'CL011';
-  if (property !== 'TOTALITY') return 'CL012';
+  if (property === 'FINALITY') return FINDING_CODES.CL011;
+  if (property !== 'TOTALITY') return FINDING_CODES.CL012;
   const reasons = result?.reasonCodes.join(' ') ?? '';
-  if (/SOURCE|CONFLICT/.test(reasons)) return 'CL005';
-  if (/CORRECTION|REVISION|RESTATEMENT/.test(reasons)) return 'CL006';
-  if (/LATE/.test(reasons)) return 'CL007';
-  if (/DISCONTINU|DEFINITION|CALENDAR|CORPORATE/.test(reasons)) return 'CL008';
-  if (/UNIT/.test(reasons)) return 'CL009';
-  if (/PROVISIONAL/.test(reasons)) return 'CL010';
-  return 'CL004';
+  if (/SOURCE|CONFLICT/.test(reasons)) return FINDING_CODES.CL005;
+  if (/CORRECTION|REVISION|RESTATEMENT/.test(reasons))
+    return FINDING_CODES.CL006;
+  if (/LATE/.test(reasons)) return FINDING_CODES.CL007;
+  if (/DISCONTINU|DEFINITION|CALENDAR|CORPORATE/.test(reasons))
+    return FINDING_CODES.CL008;
+  if (/UNIT/.test(reasons)) return FINDING_CODES.CL009;
+  if (/PROVISIONAL/.test(reasons)) return FINDING_CODES.CL010;
+  return FINDING_CODES.CL004;
 }
 
 const remediation: Record<string, string> = {
@@ -636,10 +628,7 @@ export function checkClaim(
     return report;
   }
   const spec = validation.spec;
-  report.specDigest = digest({
-    ...spec,
-    sources: [...spec.sources].sort((a, b) => a.priority - b.priority),
-  });
+  report.specDigest = digest(normalizeClaimSpec(spec));
   report.claimId = spec.id;
   report.title = spec.title;
   for (const scenario of SCENARIOS) {
@@ -798,7 +787,7 @@ export function checkClaim(
         error: message,
       });
       report.findings.push({
-        code: 'CL013',
+        code: FINDING_CODES.CL013,
         severity: 'WARNING',
         property: propertyId,
         summary: 'Property execution did not complete',

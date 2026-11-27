@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claimlint.dev/schemas/v1/world-event.schema.json",
+  "title": "WorldEvent",
+  "description": "Supplied external structural or source-availability event in a ClaimLint EvidenceSet.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "sourceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "entityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "sourceOutage",
+        "sourceReplacement",
+        "metricDiscontinuation",
+        "definitionDrift",
+        "calendarChange",
+        "corporateAction"
+      ]
+    },
+    "occurredAt": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "ISO-8601 instant string with explicit UTC offset; full calendar validity and leap-second (:60) rejection are enforced at runtime."
+    },
+    "availableAt": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "ISO-8601 instant string with explicit UTC offset; full calendar validity and leap-second (:60) rejection are enforced at runtime."
+    },
+    "metricId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "detail": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    }
+  },
+  "required": [
+    "id",
+    "sourceId",
+    "entityId",
+    "type",
+    "occurredAt",
+    "availableAt"
+  ],
+  "additionalProperties": false
+}

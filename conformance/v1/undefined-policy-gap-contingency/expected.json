@@ -1,0 +1,24 @@
+{
+  "corpusVersion": "1.0",
+  "id": "undefined-policy-gap-contingency",
+  "category": "undefined-policy-gap",
+  "description": "An applicable corporateAction world event with omitted corporateAction policy resolves UNDEFINED.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "c79a50c3598a6f452b89470d507480ae7deafa79bdce32d286946e690e42e571",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "304dce23b4d7b55b54f8023e74dc04b7b708d08b22bcf921b6d346f7312b69ec"
+  },
+  "resolution": {
+    "status": "UNDEFINED",
+    "terminal": false,
+    "reasonCodes": ["CORPORATE_ACTION_POLICY_MISSING"],
+    "evidenceUsed": ["event-corporate-action"]
+  }
+}

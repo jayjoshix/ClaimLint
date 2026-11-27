@@ -1,0 +1,24 @@
+{
+  "corpusVersion": "1.0",
+  "id": "source-outage-undefined",
+  "category": "source-outage",
+  "description": "Primary sourceOutage with replacement observation and omitted sourceReplacement policy resolves UNDEFINED.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "16d25c0d1458f95917c856732792726edc889769f4d8b4e4a49e17b16b95256f",
+    "evidenceSet": "1e7de3e9290d9ffbb63879ac7139c9c33711c29df751eafba6dbb0f45ff4f1ef",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "932e796a377846a2421ff5133d6920e1226e6862762b6c76eec6235060319ebb"
+  },
+  "resolution": {
+    "status": "UNDEFINED",
+    "terminal": false,
+    "reasonCodes": ["SOURCE_REPLACEMENT_POLICY_MISSING"],
+    "evidenceUsed": ["event-outage"]
+  }
+}

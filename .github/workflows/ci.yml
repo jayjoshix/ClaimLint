@@ -22,4 +22,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: node dist/cli.js conformance
+      - run: pnpm run test:stateful
+      - run: pnpm run test:mutations
       - run: node dist/cli.js check examples/hardened-demo.json --runs 100 --seed 18472941 --format json

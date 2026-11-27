@@ -1,0 +1,63 @@
+{
+  "observations": [
+    {
+      "id": "obs-z",
+      "sourceId": "primary",
+      "entityId": "acme",
+      "metricId": "net-revenue",
+      "definitionId": "def-v1",
+      "value": "32",
+      "unit": "USD_billion",
+      "reportingPeriod": {
+        "id": "2026-Q4",
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z",
+        "calendar": "acme-fiscal-v1"
+      },
+      "publishedAt": "2027-01-20T00:00:00Z",
+      "availableAt": "2027-01-20T00:00:00Z",
+      "status": "final",
+      "revisionId": "v1"
+    },
+    {
+      "id": "obs-a",
+      "sourceId": "primary",
+      "entityId": "acme",
+      "metricId": "net-revenue",
+      "definitionId": "def-v1",
+      "value": "32",
+      "unit": "USD_billion",
+      "reportingPeriod": {
+        "id": "2026-Q4",
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z",
+        "calendar": "acme-fiscal-v1"
+      },
+      "publishedAt": "2027-01-20T00:00:00Z",
+      "availableAt": "2027-01-20T00:00:00Z",
+      "status": "final",
+      "revisionId": "v1"
+    },
+    {
+      "id": "obs-b",
+      "sourceId": "primary",
+      "entityId": "acme",
+      "metricId": "net-revenue",
+      "definitionId": "def-v1",
+      "value": "30",
+      "unit": "USD_billion",
+      "reportingPeriod": {
+        "id": "2026-Q4",
+        "start": "2026-10-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z",
+        "calendar": "acme-fiscal-v1"
+      },
+      "publishedAt": "2027-01-21T00:00:00Z",
+      "availableAt": "2027-01-21T00:00:00Z",
+      "status": "final",
+      "revises": "obs-z",
+      "revisionId": "v2"
+    }
+  ],
+  "events": []
+}

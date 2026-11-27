@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0",
+  "id": "conformance-claim",
+  "title": "Conformance Numeric Claim > 31 USD_billion",
+  "reference": {
+    "entityId": "acme",
+    "entityName": "Acme Corp (conformance)",
+    "metricId": "net-revenue",
+    "metricName": "Net Revenue",
+    "metricDefinition": "Quarterly net revenue under conformance definition v1",
+    "definitionId": "def-v1",
+    "unit": "USD_billion",
+    "reportingPeriod": {
+      "id": "2026-Q4",
+      "start": "2026-10-01T00:00:00Z",
+      "end": "2027-01-01T00:00:00Z",
+      "calendar": "acme-fiscal-v1"
+    }
+  },
+  "condition": {
+    "comparator": "!=",
+    "strike": "31"
+  },
+  "sources": [
+    {
+      "id": "primary",
+      "name": "Primary Source",
+      "priority": 1
+    },
+    {
+      "id": "secondary",
+      "name": "Secondary Source",
+      "priority": 2
+    },
+    {
+      "id": "backup",
+      "name": "Backup Source",
+      "priority": 3,
+      "replaces": "primary"
+    }
+  ],
+  "timing": {
+    "observationStart": "2026-10-01T00:00:00Z",
+    "observationEnd": "2027-01-01T00:00:00Z",
+    "publicationDeadline": "2027-02-01T00:00:00Z",
+    "determinationAt": "2027-02-03T00:00:00Z",
+    "settlementAt": "2027-02-04T00:00:00Z"
+  },
+  "policies": {
+    "missingData": "review",
+    "latePublication": "reject",
+    "sourceConflict": "precedence",
+    "corrections": "freezeAtDetermination",
+    "sourceReplacement": "fallback",
+    "provisional": "finalOnly",
+    "units": "exact",
+    "dispute": {
+      "processId": "conformance-review-v1",
+      "description": "Designated external conformance review procedure."
+    }
+  },
+  "payout": {
+    "currency": "USD",
+    "yes": "1",
+    "no": "0"
+  }
+}

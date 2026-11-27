@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "late-publication-rejected",
+  "category": "late-publication",
+  "description": "Observation published after publicationDeadline is rejected under latePublication=reject and falls through to missingData.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "797b4964ed3e7d70b4adbf32ec46e5306ceda36e9bb21d341100e6e4dfce4c33",
+    "evidenceSet": "412a0c3ff732006b2dae16500d99d29d27425beda94d287a7d54cd13847c7acd",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "c0fdfb2cc597779b1478815907b11c19e53e533714ed112ab7dc592cc983027f"
+  },
+  "resolution": {
+    "status": "NO",
+    "terminal": true,
+    "reasonCodes": ["MISSING_DATA_OUTCOME"],
+    "evidenceUsed": [],
+    "payout": {
+      "currency": "USD",
+      "amount": "0"
+    }
+  }
+}

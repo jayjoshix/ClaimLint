@@ -288,6 +288,19 @@ test('latestUntilSettlement sees revisions after determination but before settle
   assert.equal(resolve(s, evidence([base, revision]), context).status, 'YES');
 });
 
+test('latestUntilSettlement does not expand acceptUntilDetermination past determinationAt', () => {
+  const s = spec();
+  s.policies.corrections = 'latestUntilSettlement';
+  s.policies.latePublication = 'acceptUntilDetermination';
+  const late = observation({
+    publishedAt: '2027-02-03T12:00:00Z',
+    availableAt: '2027-02-03T12:00:00Z',
+  });
+  const result = resolve(s, evidence([late]), context);
+  assert.equal(result.status, 'REVIEW_REQUIRED');
+  assert.deepEqual(result.reasonCodes, ['MISSING_DATA_REVIEW']);
+});
+
 test('restatements follow explicit ancestry; final-provisional-final supersedes transitively', () => {
   const a = observation();
   const b = observation({

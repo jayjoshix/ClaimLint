@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "duplicate-observation-coalesced",
+  "category": "duplicate-evidence",
+  "description": "Equivalent observations with different ingestion IDs coalesce before revision selection so a revision supersedes both copies.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "cac75628db62ba18258bc421ecbaee4b8a1b72b270493f05965b3cb7316be20a",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "4f417d9deb7c8662f7b9cc8d3837dd2259c2391d1c78e46f63a7892f2ebab49d"
+  },
+  "resolution": {
+    "status": "NO",
+    "terminal": true,
+    "reasonCodes": ["CONDITION_EVALUATED"],
+    "evidenceUsed": ["obs-a", "obs-b"],
+    "payout": {
+      "currency": "USD",
+      "amount": "0"
+    }
+  }
+}

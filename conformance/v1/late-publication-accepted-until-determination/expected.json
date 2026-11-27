@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "late-publication-accepted-until-determination",
+  "category": "late-publication",
+  "description": "Observation published after publicationDeadline but at determinationAt is accepted under acceptUntilDetermination.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "c0103e1787a553764139bbede580bdb0c20671c99375e37d59ce788d0da30576",
+    "evidenceSet": "b7cacb20b493b0d210ad3c18e65bddf7fe95324f472bfb47f23728d08677585f",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "e8be96f8fa5b384806f46db777f9a2f964f1e6ad58543d60056c9640cb3b25e8"
+  },
+  "resolution": {
+    "status": "YES",
+    "terminal": true,
+    "reasonCodes": ["CONDITION_EVALUATED"],
+    "evidenceUsed": ["obs-primary"],
+    "payout": {
+      "currency": "USD",
+      "amount": "1"
+    }
+  }
+}

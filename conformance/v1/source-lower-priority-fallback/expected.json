@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "source-lower-priority-fallback",
+  "category": "source-precedence",
+  "description": "When the highest-priority source has no observation, an independent lower-priority source settles the claim.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "dd6fb6877c9ebc83e6914c2e63058f8a4474e1bff654db773a79442df82a8b3e",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "88e0177385fdabfda7dfaacb28ea415862f2334bf6244c48c7171db56bdf241f"
+  },
+  "resolution": {
+    "status": "YES",
+    "terminal": true,
+    "reasonCodes": ["CONDITION_EVALUATED"],
+    "evidenceUsed": ["obs-secondary"],
+    "payout": {
+      "currency": "USD",
+      "amount": "1"
+    }
+  }
+}

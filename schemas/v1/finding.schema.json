@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claimlint.dev/schemas/v1/finding.schema.json",
+  "title": "Finding",
+  "description": "Semantic or validation finding in a ClaimLint CheckReport.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["ERROR", "WARNING", "INFO"]
+    },
+    "property": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "DETERMINISM",
+            "ORDER_INVARIANCE",
+            "TERMINAL_UNIQUENESS",
+            "TOTALITY",
+            "FINALITY",
+            "TEMPORAL_INTEGRITY",
+            "SOURCE_PRECEDENCE",
+            "EXACT_BOUNDARY",
+            "PAYOUT_BOUNDS",
+            "UNIT_SAFETY",
+            "IDEMPOTENCE",
+            "FALLBACK_TERMINATION"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "SPEC_VALIDITY"
+        }
+      ]
+    },
+    "scenarioId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string"
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "remediation": {
+      "type": "string"
+    },
+    "counterexample": {}
+  },
+  "required": ["code", "severity", "property", "summary", "explanation"],
+  "additionalProperties": false
+}

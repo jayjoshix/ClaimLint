@@ -180,12 +180,26 @@ export type WorldEvent = z.infer<typeof WorldEventSchema>;
 export type EvidenceSet = z.infer<typeof EvidenceSetSchema>;
 export type EvaluationContext = z.infer<typeof EvaluationContextSchema>;
 
-export type ResolutionStatus =
-  'YES' | 'NO' | 'PENDING' | 'REVIEW_REQUIRED' | 'UNDEFINED' | 'INVALID_SPEC';
+export const ResolutionStatusSchema = z.enum([
+  'YES',
+  'NO',
+  'PENDING',
+  'REVIEW_REQUIRED',
+  'UNDEFINED',
+  'INVALID_SPEC',
+]);
+export type ResolutionStatus = z.infer<typeof ResolutionStatusSchema>;
 export interface TraceStep {
   code: string;
   data: Record<string, string | number | boolean | string[]>;
 }
+export const TraceStepSchema = z.strictObject({
+  code: z.string().min(1),
+  data: z.record(
+    z.string(),
+    z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]),
+  ),
+});
 export interface ResolutionResult {
   engineVersion: string;
   status: ResolutionStatus;
@@ -197,21 +211,41 @@ export interface ResolutionResult {
   evidenceUsed: string[];
   trace: TraceStep[];
 }
+export const ResolutionResultSchema = z.strictObject({
+  engineVersion: z.string().min(1),
+  status: ResolutionStatusSchema,
+  terminal: z.boolean(),
+  payout: z
+    .strictObject({
+      currency: z.literal('USD'),
+      amount: DecimalSchema,
+    })
+    .optional(),
+  reviewProcessId: id.optional(),
+  reasonCodes: z.array(z.string().min(1)).min(1),
+  evidenceUsed: z.array(id),
+  trace: z.array(TraceStepSchema),
+});
 export const ENGINE_VERSION = '0.1.1';
+export const SCHEMA_VERSION = '1.0' as const;
+export const CONFORMANCE_CORPUS_VERSION = '1.0' as const;
 
-export type PropertyId =
-  | 'DETERMINISM'
-  | 'ORDER_INVARIANCE'
-  | 'TERMINAL_UNIQUENESS'
-  | 'TOTALITY'
-  | 'FINALITY'
-  | 'TEMPORAL_INTEGRITY'
-  | 'SOURCE_PRECEDENCE'
-  | 'EXACT_BOUNDARY'
-  | 'PAYOUT_BOUNDS'
-  | 'UNIT_SAFETY'
-  | 'IDEMPOTENCE'
-  | 'FALLBACK_TERMINATION';
+export const PROPERTY_IDS = [
+  'DETERMINISM',
+  'ORDER_INVARIANCE',
+  'TERMINAL_UNIQUENESS',
+  'TOTALITY',
+  'FINALITY',
+  'TEMPORAL_INTEGRITY',
+  'SOURCE_PRECEDENCE',
+  'EXACT_BOUNDARY',
+  'PAYOUT_BOUNDS',
+  'UNIT_SAFETY',
+  'IDEMPOTENCE',
+  'FALLBACK_TERMINATION',
+] as const;
+export const PropertyIdSchema = z.enum(PROPERTY_IDS);
+export type PropertyId = z.infer<typeof PropertyIdSchema>;
 export interface Finding {
   code: string;
   severity: 'ERROR' | 'WARNING' | 'INFO';
@@ -222,8 +256,65 @@ export interface Finding {
   remediation?: string;
   counterexample?: unknown;
 }
+export const FindingSchema = z.strictObject({
+  code: z.string().min(1),
+  severity: z.enum(['ERROR', 'WARNING', 'INFO']),
+  property: z.union([PropertyIdSchema, z.literal('SPEC_VALIDITY')]),
+  scenarioId: z.string().min(1).optional(),
+  summary: z.string(),
+  explanation: z.string(),
+  remediation: z.string().optional(),
+  counterexample: z.unknown().optional(),
+});
 export interface ValidationIssue {
   code: string;
   path: string;
   message: string;
 }
+export const ValidationIssueSchema = z.strictObject({
+  code: z.string().min(1),
+  path: z.string(),
+  message: z.string(),
+});
+export const ScenarioResultSchema = z.strictObject({
+  id: z.string().min(1),
+  intent: z.string(),
+  status: z.enum(['PASS', 'FAIL', 'DEFINED_REVIEW', 'SKIPPED']),
+  resolution: ResolutionResultSchema.optional(),
+  comparisonResolution: ResolutionResultSchema.optional(),
+  propertyFailures: z.array(PropertyIdSchema),
+});
+export const PropertyCheckResultSchema = z.strictObject({
+  propertyId: PropertyIdSchema,
+  runs: z.number().int().min(0),
+  status: z.enum(['PASS', 'FAIL', 'INCONCLUSIVE', 'SKIPPED']),
+  seed: z.number().int(),
+  path: z.string().optional(),
+  counterexample: z.unknown().optional(),
+  error: z.string().optional(),
+});
+export const CheckReportSchema = z.strictObject({
+  engineVersion: z.string().min(1),
+  specDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  claimId: id.optional(),
+  title: text.optional(),
+  verdict: z.enum([
+    'COUNTEREXAMPLE_FOUND',
+    'NO_COUNTEREXAMPLE_FOUND',
+    'INCONCLUSIVE',
+    'INVALID_SPEC',
+  ]),
+  validation: z.strictObject({
+    valid: z.boolean(),
+    issues: z.array(ValidationIssueSchema),
+  }),
+  namedScenarios: z.array(ScenarioResultSchema),
+  generated: z.strictObject({
+    requestedRuns: z.number().int().min(1),
+    executedRuns: z.number().int().min(0),
+    seed: z.number().int(),
+    checks: z.array(PropertyCheckResultSchema),
+  }),
+  findings: z.array(FindingSchema),
+  disclaimer: z.string().min(1),
+});

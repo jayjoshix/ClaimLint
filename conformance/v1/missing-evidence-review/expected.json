@@ -1,0 +1,25 @@
+{
+  "corpusVersion": "1.0",
+  "id": "missing-evidence-review",
+  "category": "missing-evidence",
+  "description": "Mature evaluation with no eligible observations routes to the named review process under missingData=review.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "5487b634f146392d04b31f34ba43a441d7925418eb73d2164beb5d4fd41b98ad",
+    "evidenceSet": "67df071ba64c249c458b645cd208718bd50c719c78314a5ef9cef2fc91b76089",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "cc43b01f376945bd0353c40a74e5c28feca747c176abfa5c13dd1e8c8060ecdd"
+  },
+  "resolution": {
+    "status": "REVIEW_REQUIRED",
+    "terminal": false,
+    "reasonCodes": ["MISSING_DATA_REVIEW"],
+    "evidenceUsed": [],
+    "reviewProcessId": "conformance-review-v1"
+  }
+}

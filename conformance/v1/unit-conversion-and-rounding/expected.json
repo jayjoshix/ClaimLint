@@ -1,0 +1,28 @@
+{
+  "corpusVersion": "1.0",
+  "id": "unit-conversion-and-rounding",
+  "category": "unit-and-rounding",
+  "description": "Exact USD scale conversion (30950 USD_million -> 30.95 USD_billion) followed by halfEven rounding to 1 decimal place yields 31, settling NO for > 31.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "4e7c5aa90a20d1adc3c234b71c32ef949a023bdcc446511c77fb251ccc71346f",
+    "evidenceSet": "d09ed67e997bb710217628ad7c29b60586521ba0cdbf3205535fa10996734d11",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "2ce4aefeb1b8429325356565aac2b542df9631477701f1e72171ae8c24e06eb2"
+  },
+  "resolution": {
+    "status": "NO",
+    "terminal": true,
+    "reasonCodes": ["CONDITION_EVALUATED"],
+    "evidenceUsed": ["obs-primary"],
+    "payout": {
+      "currency": "USD",
+      "amount": "0"
+    }
+  }
+}

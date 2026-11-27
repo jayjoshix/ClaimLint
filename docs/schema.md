@@ -1,6 +1,7 @@
 # ClaimSpecV1 and evidence reference
 
-The authoritative runtime definitions are in [`src/model.ts`](../src/model.ts).
+The authoritative runtime definitions are in [`src/model.ts`](../src/model.ts),
+with generated Draft 2020-12 JSON Schemas in [`schemas/v1/`](../schemas/v1).
 Version `1.0` uses strict objects. Unknown keys, unsupported comparators, invalid
 decimal strings, or invalid instants fail validation. Optional policies can be
 absent intentionally; the resolver reports a gap when the associated mature
@@ -130,3 +131,56 @@ unique worlds or resolver calls. Relational properties can execute several
 resolutions per generated state. Shrinking performs additional evaluations that
 are recorded through the counterexample's shrink count and path rather than
 added to this run count.
+
+## Reason and trace code registry
+
+### Reason codes (`ResolutionResult.reasonCodes`)
+
+External tools should inspect `reasonCodes` rather than parsing trace prose.
+Defined in [`src/codes.ts`](../src/codes.ts):
+
+| Code                                    | Category           | Statuses          | Terminal     | Meaning                                                                                     |
+| --------------------------------------- | ------------------ | ----------------- | ------------ | ------------------------------------------------------------------------------------------- |
+| `SPEC_INVALID`                          | validation         | `INVALID_SPEC`    | non-terminal | Claim specification failed schema or static domain validation.                              |
+| `INVALID_EVIDENCE`                      | validation         | `UNDEFINED`       | non-terminal | `EvidenceSet` failed runtime schema validation.                                             |
+| `INVALID_CONTEXT`                       | validation         | `UNDEFINED`       | non-terminal | `EvaluationContext` failed schema validation or `settlementAttemptAt > asOf`.               |
+| `SETTLEMENT_NOT_ELIGIBLE`               | timing             | `PENDING`         | non-terminal | Decision instant precedes `timing.settlementAt`.                                            |
+| `EVIDENCE_INTEGRITY`                    | evidence-integrity | `UNDEFINED`       | non-terminal | Conflicting IDs, `availableAt < publishedAt/occurredAt`, or malformed revision chain.       |
+| `SOURCE_REPLACEMENT_POLICY_MISSING`     | contingency        | `UNDEFINED`       | non-terminal | Authoritative source outage/replacement requires fallback and `sourceReplacement` is unset. |
+| `METRIC_DISCONTINUATION_POLICY_MISSING` | contingency        | `UNDEFINED`       | non-terminal | Applicable `metricDiscontinuation` event with `policies.metricDiscontinuation` unset.       |
+| `DEFINITION_DRIFT_POLICY_MISSING`       | contingency        | `UNDEFINED`       | non-terminal | Applicable `definitionDrift` event or mismatched `definitionId` with policy unset.          |
+| `CALENDAR_CHANGE_POLICY_MISSING`        | contingency        | `UNDEFINED`       | non-terminal | Applicable `calendarChange` event with `policies.calendarChange` unset.                     |
+| `CORPORATE_ACTION_POLICY_MISSING`       | contingency        | `UNDEFINED`       | non-terminal | Applicable `corporateAction` event with `policies.corporateAction` unset.                   |
+| `CONTINGENCY_POLICY_CONFLICT`           | contingency        | `UNDEFINED`       | non-terminal | Multiple active contingency routes prescribe both `yes` and `no`.                           |
+| `CONTINGENCY_REVIEW`                    | contingency        | `REVIEW_REQUIRED` | non-terminal | Active contingency route(s) route to the named dispute review process.                      |
+| `CONTINGENCY_OUTCOME`                   | contingency        | `YES`, `NO`       | terminal     | Active contingency policies resolve uniformly to `yes` or `no`.                             |
+| `LATE_PUBLICATION_POLICY_MISSING`       | publication        | `UNDEFINED`       | non-terminal | Observation published after `publicationDeadline` and `latePublication` is unset.           |
+| `LATE_PUBLICATION_REVIEW`               | publication        | `REVIEW_REQUIRED` | non-terminal | Observation published after `publicationDeadline` and `latePublication` is `review`.        |
+| `CORRECTIONS_POLICY_MISSING`            | revision           | `UNDEFINED`       | non-terminal | Revision observation present and `policies.corrections` is unset.                           |
+| `CORRECTION_REVIEW`                     | revision           | `REVIEW_REQUIRED` | non-terminal | Valid revision chain(s) present and `policies.corrections` is `review`.                     |
+| `PROVISIONAL_REVIEW`                    | provisional        | `REVIEW_REQUIRED` | non-terminal | Surviving head observation is `provisional` and `policies.provisional` is `review`.         |
+| `PROVISIONAL_POLICY_MISSING`            | provisional        | `UNDEFINED`       | non-terminal | Surviving head observation is `provisional` and `policies.provisional` is unset.            |
+| `UNIT_POLICY_MISSING`                   | unit               | `UNDEFINED`       | non-terminal | Surviving observation uses another convertible USD scale and `policies.units` is unset.     |
+| `MISSING_DATA_REVIEW`                   | missing-data       | `REVIEW_REQUIRED` | non-terminal | No eligible observation remains and `policies.missingData` is `review`.                     |
+| `MISSING_DATA_OUTCOME`                  | missing-data       | `YES`, `NO`       | terminal     | No eligible observation remains and `policies.missingData` is `yes` or `no`.                |
+| `MISSING_DATA_POLICY_MISSING`           | missing-data       | `UNDEFINED`       | non-terminal | No eligible observation remains and `policies.missingData` is unset.                        |
+| `SOURCE_CONFLICT_REVIEW`                | source-conflict    | `REVIEW_REQUIRED` | non-terminal | Surviving observations disagree and `policies.sourceConflict` is `review`.                  |
+| `SOURCE_CONFLICT_POLICY_MISSING`        | source-conflict    | `UNDEFINED`       | non-terminal | Surviving observations disagree and `policies.sourceConflict` is unset.                     |
+| `SAME_SOURCE_CONFLICT`                  | source-conflict    | `UNDEFINED`       | non-terminal | Multiple surviving head observations from one source disagree under `precedence`.           |
+| `CONDITION_EVALUATED`                   | evaluation         | `YES`, `NO`       | terminal     | Authoritative normalized value compared exactly against `condition.strike`.                 |
+
+Every reason code also appears as the final `TraceStep.code` in
+`ResolutionResult.trace`.
+
+### Diagnostic trace step codes (`TraceStep.code`)
+
+Intermediate trace steps are diagnostic audit records (see
+[compatibility](compatibility.md)): `SPEC_ISSUE`, `EVIDENCE_CUTOFF`,
+`OBSERVATION_ALIAS`, `UNAVAILABLE_SOURCE_EVIDENCE_REJECTED`, `PERIOD_REJECTED`,
+`SOURCE_PRECEDENCE_APPLIED`, `CACHED_SOURCE_EVIDENCE_RETAINED`,
+`INDEPENDENT_SOURCE_REMAINS_AVAILABLE`, `SOURCE_REPLACEMENT_ACTIVATED`,
+`SOURCE_UNAVAILABLE`, `CONTINGENCY_POLICY`, `PREMATURE_PUBLICATION_REJECTED`,
+`LATE_PUBLICATION_REJECTED`, `LATE_PUBLICATION_ACCEPTED`, `UNIT_REJECTED`,
+`REVISION_CHAIN_VALIDATED`, `PROVISIONAL_REJECTED`, `UNIT_CONVERTED`,
+`VALUE_ROUNDED`, `NO_ELIGIBLE_OBSERVATION`, `SOURCE_SELECTED`, and
+`EXACT_COMPARISON`.

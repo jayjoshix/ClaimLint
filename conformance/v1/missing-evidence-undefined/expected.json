@@ -1,0 +1,24 @@
+{
+  "corpusVersion": "1.0",
+  "id": "missing-evidence-undefined",
+  "category": "undefined-policy-gap",
+  "description": "Mature evaluation with no eligible observations and omitted missingData policy resolves UNDEFINED / MISSING_DATA_POLICY_MISSING.",
+  "validation": {
+    "claimSchemaValid": true,
+    "claimValid": true,
+    "evidenceSchemaValid": true,
+    "contextSchemaValid": true
+  },
+  "digests": {
+    "claimSpec": "e21aee1815bcb9ca9711a63c7a5361ede6ad4fab3bb764d6568f1e42278b0b34",
+    "evidenceSet": "67df071ba64c249c458b645cd208718bd50c719c78314a5ef9cef2fc91b76089",
+    "evaluationContext": "6697c0235aa059f5705f5bc0cda9f9f0fe9fb9d3a069f0c670ef867a1fb1edb0",
+    "semanticResolution": "2422624e15f0612e9962f4035390352a94eae278b7e5003831ae645095d8de8b"
+  },
+  "resolution": {
+    "status": "UNDEFINED",
+    "terminal": false,
+    "reasonCodes": ["MISSING_DATA_POLICY_MISSING"],
+    "evidenceUsed": []
+  }
+}
