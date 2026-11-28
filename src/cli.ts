@@ -1,8 +1,14 @@
 #!/usr/bin/env node
-import { open, stat } from 'node:fs/promises';
+import { open, stat, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { checkClaim, PROPERTY_IDS, type CheckReport } from './check.js';
 import { runConformance, type ConformanceReport } from './conformance.js';
+import {
+  analyzeImpact,
+  replayImpactWitness,
+  type ImpactAnalysisReport,
+  type ReplayWitnessResult,
+} from './impact.js';
 import {
   validateProvenanceManifest,
   type ProvenanceValidationResult,
@@ -30,13 +36,18 @@ Usage:
   claimlint conformance [--case <id>] [--format text|json] [--json]
   claimlint provenance verify <claim-file> <manifest-file> [--strict]
     [--allow-draft] [--root <dir>] [--format text|json]
+  claimlint impact <old-claim> <new-claim> [--runs <n>] [--seed <n>]
+    [--stateful] [--deep] [--old-provenance <file> --new-provenance <file>]
+    [--witness-out <file>] [--root <dir>] [--format text|json]
+  claimlint impact replay <witness-file> <old-claim> <new-claim>
+    [--format text|json]
 
 Defaults: 1,000 runs per generated property; seed 18472941; text output.
 Timestamps require an explicit UTC offset. Inputs are limited to 8 MiB each.
-Exit codes: 0 defined execution/no counterexample/all conformance passed;
-            1 semantic findings, provenance failure, or conformance mismatch;
-            2 invalid input, configuration, or tool failure/inconclusive run.
-Passing checks are not a formal proof of settlement correctness.
+Exit codes: 0 defined execution/no counterexample/all conformance passed/replay confirmed/no semantic change;
+            1 semantic findings, provenance failure, impact difference found, or replay mismatch;
+            2 invalid input, configuration, unsupported comparison, or tool failure.
+Passing checks are not a formal proof of settlement correctness or equivalence.
 `;
 
 class InputError extends Error {}
@@ -317,6 +328,189 @@ function formatProvenance(
   return lines.join('\n');
 }
 
+function formatImpact(report: ImpactAnalysisReport): string {
+  const lines = [
+    `ClaimLint impact v${report.formatVersion} (engine ${ENGINE_VERSION})`,
+  ];
+  if (
+    report.status === 'INVALID_COMPARISON' ||
+    report.status === 'UNSUPPORTED_COMPARISON'
+  ) {
+    lines.push('', `Status: ${report.status}`);
+    for (const issue of report.issues ?? []) {
+      lines.push(
+        `  [${issue.side}] ${issue.code} ${display(issue.path)}: ${display(issue.message)}`,
+      );
+    }
+    return lines.join('\n');
+  }
+
+  if (
+    report.status === 'NO_SEMANTIC_SPEC_CHANGE' ||
+    report.status === 'NO_DIFFERENCE_FOUND_IN_SEARCH'
+  ) {
+    lines.push(
+      '',
+      report.status === 'NO_SEMANTIC_SPEC_CHANGE'
+        ? 'NO SEMANTIC SPEC CHANGE'
+        : 'NO DISTINGUISHING WITNESS FOUND IN SEARCH',
+      `Old digest: ${report.oldSpecDigest ?? 'n/a'}`,
+      `New digest: ${report.newSpecDigest ?? 'n/a'}`,
+      `Semantic projection identical: ${String(report.identicalSemanticProjection)}`,
+      `Canonical spec identical: ${String(report.identicalCanonicalSpec)}`,
+      `Structural deltas: ${report.structuralDelta.length}`,
+      `Cosmetic changes: ${report.cosmeticChanges.length}`,
+      `Seed: ${report.seed}`,
+      `Snapshot runs: ${report.coverage.directedSnapshotProbes + report.coverage.generatedSnapshotRuns} (${report.coverage.directedSnapshotProbes} directed, ${report.coverage.generatedSnapshotRuns} generated)`,
+      `Stateful runs: ${report.coverage.statefulRuns} (${report.coverage.statefulCheckpointsEvaluated} checkpoints)`,
+      `Search profile: ${report.searchProfile}`,
+      `Coverage categories: ${report.coverage.exercisedCategories.join(', ') || 'none'}`,
+    );
+    if (report.provenanceSummary.provided) {
+      lines.push(
+        `Provenance changed: ${String(report.provenanceSummary.provenanceChanged)}`,
+        `Provenance relation: ${report.provenanceSummary.relation ?? 'COMPARED'} (${display(report.provenanceSummary.note)})`,
+      );
+    }
+    lines.push('', report.disclaimer);
+    return lines.join('\n');
+  }
+
+  const w = report.witness!;
+  const formatSem = (
+    label: string,
+    r: ImpactAnalysisReport['witness'] extends infer T
+      ? T extends { oldResult: infer R }
+        ? R
+        : never
+      : never,
+  ) => {
+    const out = [
+      `${label}`,
+      `  ${r.status}`,
+      `  terminal=${String(r.terminal)}`,
+    ];
+    if (r.payout) out.push(`  payout=${r.payout.amount} ${r.payout.currency}`);
+    if (r.reviewProcessId)
+      out.push(`  reviewProcessId=${display(r.reviewProcessId)}`);
+    out.push(`  reasonCodes=${r.reasonCodes.join(', ')}`);
+    out.push(`  evidenceUsed=${r.evidenceUsed.join(', ') || 'none'}`);
+    return out;
+  };
+
+  lines.push(
+    '',
+    'SEMANTIC DIFFERENCE FOUND',
+    '',
+    'Primary impact',
+    `  ${w.primaryImpact}`,
+    `All impact classes: ${w.impactClasses.join(', ')}`,
+    '',
+    ...formatSem('Old result', w.oldResult),
+    '',
+    ...formatSem('New result', w.newResult),
+    '',
+    `Distinguishing history (${w.searchMode}, ${w.shrink.minimality})`,
+  );
+
+  if (w.history.commands && w.history.commands.length > 0) {
+    for (let i = 0; i < w.history.commands.length; i++) {
+      lines.push(`  ${i + 1}. ${display(w.history.commands[i]!.summary)}`);
+    }
+  } else {
+    for (const obs of w.history.evidence.observations) {
+      lines.push(
+        `  - obs ${display(obs.id)}: source=${display(obs.sourceId)} value=${display(obs.value)} ${obs.unit} (${obs.status}) pub=${obs.publishedAt} avail=${obs.availableAt}${obs.revises ? ` revises=${display(obs.revises)}` : ''}`,
+      );
+    }
+    for (const evt of w.history.evidence.events) {
+      lines.push(
+        `  - event ${display(evt.id)}: ${evt.type} source=${display(evt.sourceId)} occurred=${evt.occurredAt} avail=${evt.availableAt}`,
+      );
+    }
+    lines.push(
+      `  - context: asOf=${w.history.context.asOf}${w.history.context.settlementAttemptAt ? ` settlementAttemptAt=${w.history.context.settlementAttemptAt}` : ''}`,
+    );
+  }
+
+  lines.push('', 'Relevant rule changes (witness-relative)');
+  for (const delta of w.deltaReduction.relevantForThisWitness) {
+    lines.push(
+      `  ${display(delta.path)} (${delta.category})`,
+      `    old: ${display(JSON.stringify(delta.oldValue))}`,
+      `    new: ${display(JSON.stringify(delta.newValue))}`,
+    );
+  }
+  if (w.deltaReduction.undetermined.length > 0) {
+    lines.push(
+      `Undetermined (coupled static constraint prevented isolated replay): ${w.deltaReduction.undetermined.map((d) => display(d.path)).join(', ')}`,
+    );
+  }
+  if (w.deltaReduction.irrelevantForThisWitness.length > 0) {
+    lines.push(
+      `Other changed fields not required for this witness: ${w.deltaReduction.irrelevantForThisWitness.map((d) => display(d.path)).join(', ')}`,
+    );
+  }
+
+  if (w.provenanceAttribution && w.provenanceAttribution.length > 0) {
+    lines.push('', 'Associated source-rule bindings');
+    const fmtDoc = (doc?: {
+      id: string;
+      title: string;
+      version?: string;
+      localPath?: string;
+      sourceUri?: string;
+      contentDigest?: string;
+    }) => {
+      if (!doc) return '';
+      const parts = [doc.title];
+      if (doc.version) parts.push(`v${doc.version}`);
+      if (doc.localPath) parts.push(doc.localPath);
+      else if (doc.sourceUri) parts.push(doc.sourceUri);
+      if (doc.contentDigest)
+        parts.push(`sha256:${doc.contentDigest.slice(0, 12)}`);
+      return ` [${parts.map(display).join(', ')}]`;
+    };
+    for (const pair of w.provenanceAttribution) {
+      lines.push(`  ${display(pair.claimPath)}`);
+      for (const entry of pair.associatedSourceBindings.old) {
+        lines.push(
+          `    OLD: doc=${display(entry.binding.documentId)}${fmtDoc(entry.document)} deriv=${entry.binding.derivation} loc=${display(JSON.stringify(entry.binding.locator))}`,
+        );
+      }
+      for (const entry of pair.associatedSourceBindings.new) {
+        lines.push(
+          `    NEW: doc=${display(entry.binding.documentId)}${fmtDoc(entry.document)} deriv=${entry.binding.derivation} loc=${display(JSON.stringify(entry.binding.locator))}`,
+        );
+      }
+    }
+  }
+
+  lines.push(
+    '',
+    'Independent confirmation',
+    `  ${w.referenceVerification.verified ? 'TypeScript and Python confirmed' : 'TypeScript only (use repository adversarial/impact-reference.ts for independent Python verification)'}`,
+  );
+  return lines.join('\n');
+}
+
+function formatImpactReplay(result: ReplayWitnessResult): string {
+  const lines = [
+    `ClaimLint impact replay (engine ${ENGINE_VERSION})`,
+    `Status: ${result.status}`,
+  ];
+  if (result.primaryImpact) {
+    lines.push(
+      `Primary impact: ${result.primaryImpact}`,
+      `Impact classes: ${(result.impactClasses ?? []).join(', ')}`,
+    );
+  }
+  for (const failure of result.failures) {
+    lines.push(`  FAIL: ${display(failure)}`);
+  }
+  return lines.join('\n');
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   let json =
@@ -342,6 +536,11 @@ async function main(): Promise<void> {
         strict: { type: 'boolean' },
         'allow-draft': { type: 'boolean' },
         root: { type: 'string' },
+        stateful: { type: 'boolean' },
+        deep: { type: 'boolean' },
+        'old-provenance': { type: 'string' },
+        'new-provenance': { type: 'string' },
+        'witness-out': { type: 'string' },
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean' },
       },
@@ -440,6 +639,127 @@ async function main(): Promise<void> {
       process.exitCode = passed ? 0 : 1;
       return;
     }
+    if (command === 'impact') {
+      if (positionals[1] === 'replay') {
+        const witnessFile = positionals[2];
+        const oldFile = positionals[3];
+        const newFile = positionals[4];
+        if (!witnessFile || !oldFile || !newFile || positionals.length !== 5) {
+          throw new InputError(
+            'Expected: claimlint impact replay <witness-file> <old-claim> <new-claim> [--format text|json]',
+          );
+        }
+        const allowed = new Set(['format']);
+        for (const key of Object.keys(values))
+          if (!allowed.has(key))
+            throw new InputError(`--${key} is not supported by impact replay`);
+        const witnessInput = await readJson(witnessFile);
+        const oldInput = await readJson(oldFile);
+        const newInput = await readJson(newFile);
+        const result = replayImpactWitness(witnessInput, oldInput, newInput);
+        process.stdout.write(
+          json
+            ? `${JSON.stringify({ engineVersion: ENGINE_VERSION, ...result })}\n`
+            : `${formatImpactReplay(result)}\n`,
+        );
+        process.exitCode =
+          result.status === 'REPLAY_CONFIRMED'
+            ? 0
+            : result.status === 'REPLAY_MISMATCH'
+              ? 1
+              : 2;
+        return;
+      }
+
+      const oldFile = positionals[1];
+      const newFile = positionals[2];
+      if (!oldFile || !newFile || positionals.length !== 3) {
+        throw new InputError(
+          'Expected: claimlint impact <old-claim> <new-claim> [--runs <n>] [--seed <n>] [--stateful] [--deep] [--old-provenance <file> --new-provenance <file>] [--witness-out <file>] [--root <dir>] [--format text|json]',
+        );
+      }
+      const allowed = new Set([
+        'format',
+        'runs',
+        'seed',
+        'stateful',
+        'deep',
+        'old-provenance',
+        'new-provenance',
+        'witness-out',
+        'root',
+      ]);
+      for (const key of Object.keys(values))
+        if (!allowed.has(key))
+          throw new InputError(`--${key} is not supported by impact`);
+      if (
+        (values['old-provenance'] !== undefined) !==
+        (values['new-provenance'] !== undefined)
+      ) {
+        throw new InputError(
+          '--old-provenance and --new-provenance must be provided together',
+        );
+      }
+      if (values.root !== undefined) {
+        let rootStat;
+        try {
+          rootStat = await stat(values.root);
+        } catch {
+          throw new InputError(
+            `--root directory does not exist: ${values.root}`,
+          );
+        }
+        if (!rootStat.isDirectory()) {
+          throw new InputError(`--root is not a directory: ${values.root}`);
+        }
+      }
+      const runs = integer(values.runs, '--runs');
+      const seed = integer(values.seed, '--seed');
+      const oldInput = await readJson(oldFile);
+      const newInput = await readJson(newFile);
+      const oldProv =
+        values['old-provenance'] !== undefined
+          ? await readJson(values['old-provenance'])
+          : undefined;
+      const newProv =
+        values['new-provenance'] !== undefined
+          ? await readJson(values['new-provenance'])
+          : undefined;
+      const report = analyzeImpact(oldInput, newInput, {
+        ...(runs !== undefined ? { runs } : {}),
+        ...(seed !== undefined ? { seed } : {}),
+        ...(values.stateful ? { stateful: true } : {}),
+        ...(values.deep ? { deep: true } : {}),
+        ...(oldProv !== undefined ? { oldProvenance: oldProv } : {}),
+        ...(newProv !== undefined ? { newProvenance: newProv } : {}),
+        ...(values.root !== undefined ? { rootDir: values.root } : {}),
+      });
+      if (values['witness-out'] !== undefined) {
+        if (values['witness-out'].length === 0) {
+          throw new InputError('--witness-out requires a non-empty file path');
+        }
+        if (report.status === 'DIFFERENCE_FOUND' && report.witness) {
+          await writeFile(
+            values['witness-out'],
+            `${JSON.stringify(report.witness, null, 2)}\n`,
+            'utf8',
+          );
+        }
+      }
+      process.stdout.write(
+        json
+          ? `${JSON.stringify({ engineVersion: ENGINE_VERSION, ...report })}\n`
+          : `${formatImpact(report)}\n`,
+      );
+      process.exitCode =
+        report.status === 'INVALID_COMPARISON' ||
+        report.status === 'UNSUPPORTED_COMPARISON'
+          ? 2
+          : report.status === 'DIFFERENCE_FOUND'
+            ? 1
+            : 0;
+      return;
+    }
     if (
       !command ||
       !['validate', 'resolve', 'check'].includes(command) ||
@@ -447,7 +767,7 @@ async function main(): Promise<void> {
       positionals.length !== 2
     )
       throw new InputError(
-        'Expected validate, resolve, check, conformance, or provenance verify; use --help',
+        'Expected validate, resolve, check, conformance, provenance verify, or impact; use --help',
       );
     const allowed =
       command === 'resolve'

@@ -181,6 +181,16 @@ pnpm claimlint provenance verify examples/real/prophetx-gemini-nov2026-100m/clai
 
 Repository-side interoperability analysis for [MarketSpec](docs/marketspec-interop.md) (`interop/marketspec/`) demonstrates fail-closed translation and outcome equivalence over the aligned subset while surfacing unmodeled ClaimLint contingency assumptions via `check`, without adding runtime dependencies or expanding V1 semantics (`pnpm run test:interop`).
 
+### Semantic change analysis (`claimlint impact`)
+
+Compare two valid [`ClaimSpecV1`](docs/schema.md) versions (`OLD` vs `NEW`) to search for a shared evidence/lifecycle witness `H` where normalized settlement outcomes diverge (`Resolve(OLD, H) != Resolve(NEW, H)`), shrink the witness, classify behavioral impact, replay offline, and optionally attribute changed clauses to source provenance ([details](docs/impact-analysis.md)):
+
+```sh
+pnpm claimlint impact examples/impact/claim-v1.json examples/impact/claim-v2.json --old-provenance examples/impact/provenance-v1.json --new-provenance examples/impact/provenance-v2.json --stateful --root .
+```
+
+Exit codes follow ClaimLint convention (`0`: `NO_SEMANTIC_SPEC_CHANGE`, `NO_DIFFERENCE_FOUND_IN_SEARCH`, or `REPLAY_CONFIRMED`; `1`: `DIFFERENCE_FOUND` / `REPLAY_MISMATCH`; `2`: invalid spec/provenance or malformed witness/CLI usage). `NO_SEMANTIC_SPEC_CHANGE` means only that normalized resolver-relevant ClaimSpec rules are unchanged; passing bounded search is **not a formal equivalence proof**.
+
 The versioned corpus in [`conformance/v1/`](conformance/v1) and public Draft
 2020-12 schemas in [`schemas/v1/`](schemas/v1) provide offline, reproducible
 semantic vectors and canonical SHA-256 identities so an independent

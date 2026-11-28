@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "id": "meridian-amendment-2027-q1",
+  "title": "Meridian Q1 2027 Freight Volume > $100m (v2 Amended)",
+  "reference": {
+    "entityId": "meridian",
+    "entityName": "Meridian Corp (fictional)",
+    "metricId": "freight-volume",
+    "metricName": "Freight Volume",
+    "metricDefinition": "Q1 2027 freight volume in USD millions under fictional accounting v1.",
+    "definitionId": "freight-vol-v1",
+    "unit": "USD_million",
+    "reportingPeriod": {
+      "id": "2027-Q1",
+      "start": "2027-01-01T00:00:00Z",
+      "end": "2027-04-01T00:00:00Z",
+      "calendar": "meridian-fiscal"
+    }
+  },
+  "condition": { "comparator": ">", "strike": "100" },
+  "sources": [
+    { "id": "primary-feed", "name": "Primary Feed", "priority": 1 },
+    { "id": "secondary-feed", "name": "Secondary Feed", "priority": 2 },
+    {
+      "id": "backup-feed",
+      "name": "Backup Feed",
+      "priority": 3,
+      "replaces": "primary-feed"
+    }
+  ],
+  "timing": {
+    "observationStart": "2027-01-01T00:00:00Z",
+    "observationEnd": "2027-04-01T00:00:00Z",
+    "publicationDeadline": "2027-05-01T00:00:00Z",
+    "determinationAt": "2027-05-10T00:00:00Z",
+    "settlementAt": "2027-05-15T00:00:00Z"
+  },
+  "policies": {
+    "missingData": "review",
+    "latePublication": "acceptUntilDetermination",
+    "sourceConflict": "precedence",
+    "corrections": "freezeAtDetermination",
+    "sourceReplacement": "fallback",
+    "metricDiscontinuation": "review",
+    "definitionDrift": "review",
+    "calendarChange": "review",
+    "corporateAction": "review",
+    "provisional": "finalOnly",
+    "units": "convertUSD",
+    "rounding": { "decimalPlaces": 1, "mode": "halfEven" },
+    "dispute": {
+      "processId": "meridian-panel-v1",
+      "description": "Independent panel review of frozen evidence record."
+    }
+  },
+  "payout": { "currency": "USD", "yes": "1", "no": "0" }
+}

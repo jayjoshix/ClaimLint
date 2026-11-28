@@ -31,4 +31,9 @@ jobs:
       - run: pnpm run test:mutations
       - run: pnpm run test:differential
       - run: pnpm run test:interop
+      - run: pnpm run test:impact:ref
+      - run: pnpm run test:impact:mutations
+      - run: pnpm exec tsx interop/marketspec/impact-demo.ts
+      - run: node dist/cli.js provenance verify examples/impact/claim-v1.json examples/impact/provenance-v1.json --strict --format json
+      - run: node dist/cli.js provenance verify examples/impact/claim-v2.json examples/impact/provenance-v2.json --strict --format json
       - run: node dist/cli.js check examples/hardened-demo.json --runs 100 --seed 18472941 --format json
