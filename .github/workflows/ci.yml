@@ -23,6 +23,9 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: node dist/cli.js conformance
+      - run: python3 -B reference/python/run_tests.py
+      - run: python3 -B reference/python/run_conformance.py
       - run: pnpm run test:stateful
       - run: pnpm run test:mutations
+      - run: pnpm run test:differential
       - run: node dist/cli.js check examples/hardened-demo.json --runs 100 --seed 18472941 --format json

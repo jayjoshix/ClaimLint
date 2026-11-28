@@ -1,0 +1,11 @@
+[project]
+name = "claimlint-ref"
+version = "0.1.1"
+description = "Independent clean-room Python reference resolver for ClaimLint v1.0 settlement semantics."
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+dependencies = []
+
+[tool.unittest]
+test_dir = "tests"

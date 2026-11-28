@@ -56,6 +56,15 @@ the drafter explicitly chose that payout. It is not a recommendation about the
 economics of missing data. A review route gives a process identifier and stops;
 the engine cannot determine how humans will adjudicate it.
 
+### Premature Publication, Conflict Attribution, and Contingency Precedence
+
+- **Premature publication vs. revision anchoring:** An observation with `publishedAt < timing.observationEnd` is rejected on its own (`PREMATURE_PUBLICATION_REJECTED`, independent of `latePublication`). However, if it satisfies entity/metric, reporting-period, unit-compatibility, and source-outage checks, it remains a valid ancestor anchor for a subsequent in-window revision (`publishedAt >= timing.observationEnd` and non-decreasing publication/availability timestamps), and both IDs enter `evidenceUsed`. Observations rejected for period/entity/metric mismatch, unit incompatibility, post-outage retrieval, or `latePublication` cannot serve as revision parents (`EVIDENCE_INTEGRITY`).
+- **`sourceConflict` attribution:** When multiple surviving normalized head observations disagree:
+  - `policies.sourceConflict === "precedence"` emits `UNDEFINED / SAME_SOURCE_CONFLICT` when heads on the selected winning source disagree.
+  - `policies.sourceConflict === "review"` emits `REVIEW_REQUIRED / SOURCE_CONFLICT_REVIEW` whenever surviving heads disagree—including when all conflicting heads originate from a single `sourceId`.
+  - Omitted `policies.sourceConflict` emits `UNDEFINED / SOURCE_CONFLICT_POLICY_MISSING` whenever surviving heads disagree—including within a single `sourceId`.
+- **Contingency route ordering & conflicts:** Across surviving sources in scope, unhandled replacement events are inspected first (in UTF-16 `id` order), followed by structural metric events (`metricDiscontinuation`, `definitionDrift`, `calendarChange`, `corporateAction` in UTF-16 `id` order), followed by `definitionId`-mismatched observations (`definitionDrift` in UTF-16 `id` order). A missing policy on the first undefined route yields `*_POLICY_MISSING` with all evaluated contingency evidence in scope in `evidenceUsed`; otherwise conflicting `yes`/`no` actions yield `UNDEFINED / CONTINGENCY_POLICY_CONFLICT` (preceding `CONTINGENCY_REVIEW`), then `review` yields `CONTINGENCY_REVIEW`, then unanimous `yes`/`no` yields `CONTINGENCY_OUTCOME`.
+
 ## EvidenceSet
 
 An evidence file is an object with `observations` and optional `events` arrays.
@@ -90,6 +99,15 @@ evidence assertions; ClaimLint does not detect them from the outside world.
 
 `asOf` is required. Optional `settlementAttemptAt` is the historical evaluation
 instant and must not exceed `asOf`. The core has no default wall clock.
+
+### Normative `evidenceUsed` Semantics
+
+In every `ResolutionResult`, `evidenceUsed` is deduplicated and sorted in ascending UTF-16 code-unit order when canonicalized and hashed (`digestResolutionResult`). Its contents obey deterministic inclusion rules:
+
+- **Condition evaluation (`CONDITION_EVALUATED`):** includes the chosen surviving head observation ID, **all validated revision ancestor IDs** (`revises` targets on the winning scope once revision validation succeeds), and applicable outage/replacement context event IDs in scope.
+- **Revision rejections & review (`EVIDENCE_INTEGRITY`, `CORRECTION_REVIEW`, `CORRECTIONS_POLICY_MISSING`):** includes the triggering observation/lineage ID(s), previously validated revision parent IDs in scope (`EVIDENCE_INTEGRITY`, `CORRECTION_REVIEW`), and active outage/replacement context IDs. Omitting `policies.corrections` when `revises` links exist short-circuits to `CORRECTIONS_POLICY_MISSING` prior to chain integrity validation, whereas `policies.corrections === "review"` validates all candidate revision chains first (`EVIDENCE_INTEGRITY` precedes `CORRECTION_REVIEW`).
+- **Late publication, provisional, unit-policy, and conflict exits:** includes the blocking or disagreeing observation ID(s) / lineages, active outage/replacement context IDs, and (on post-revision stages `PROVISIONAL_*`, `UNIT_POLICY_MISSING`, conflict exits) all previously validated revision ancestor IDs in scope.
+- **Contingency exits (`CONTINGENCY_*` and contingency `*_POLICY_MISSING`):** includes all evaluated contingency evidence IDs in scope plus active outage/replacement context IDs.
 
 Results include `engineVersion`, `status`, `terminal`, `reasonCodes`, sorted
 `evidenceUsed`, and `trace`. Only terminal `YES`/`NO` results include an exact

@@ -48,6 +48,8 @@
     "docs/threat-model.md",
     "docs/adversarial-review.md",
     "docs/adversarial-testing.md",
+    "docs/reference-implementation.md",
+    "docs/reference-disagreements.md",
     "docs/prior-art.md",
     "docs/real-fixture-candidate-survey.md",
     "docs/source-archives.md",
@@ -64,7 +66,9 @@
     "test": "tsx --test test/*.test.ts",
     "test:stateful": "tsx adversarial/stateful.ts",
     "test:mutations": "tsx adversarial/mutation.ts",
-    "test:adversarial": "pnpm run test:stateful && pnpm run test:mutations",
+    "test:differential": "tsx adversarial/differential.ts",
+    "test:mutations:diff": "tsx adversarial/differential-mutations.ts",
+    "test:adversarial": "pnpm run test:stateful && pnpm run test:mutations && pnpm run test:differential",
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {

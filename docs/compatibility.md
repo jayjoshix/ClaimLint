@@ -25,10 +25,19 @@ The following are **semantic behavior** governed by `ClaimSpec` `1.0` and the
 - `terminal` (`true` only for `YES` and `NO`)
 - `payout` (`{ currency: "USD", amount }` when `terminal` is `true`, omitted otherwise)
 - `reviewProcessId` (present when `status === "REVIEW_REQUIRED"` and `policies.dispute` is set)
-- `reasonCodes` (ordered primary reason code array)
+- `reasonCodes` (array containing the single primary reason code selected by V1 evaluation precedence; array order is preserved in canonical JSON and digests)
 - `evidenceUsed` (deduplicated, lexicographically sorted IDs)
 - Static validation accept/reject decisions (`validateClaim`) and `CL001`–`CL003` issue classification
 - Canonical content identities (`digestClaimSpec`, `digestEvidenceSet`, `digestEvaluationContext`, `digestResolutionResult`)
+
+### Reason-Code Ordering and Primary Code Selection (V1 Contract)
+
+In V1, every `ResolutionResult` emits a **single primary reason code** (`reasonCodes.length === 1`), selected deterministically by the normative observable evaluation precedence in [`architecture.md`](architecture.md). Because `reasonCodes` is hashed as an **ordered JSON array** in `digestResolutionResult` (unlike `evidenceUsed`, which is deduplicated and sorted by UTF-16 code unit), array order is part of the frozen V1 canonical identity contract and is **not** re-sorted. Any future major version introducing multi-code `reasonCodes` arrays will explicitly decide between normalized sorting and precedence-ordered arrays alongside a schema/corpus version update.
+
+### Normative vs. Reference Artifacts
+
+- **Normative V1 specification:** [`schemas/v1/`](../schemas/v1), [`conformance/v1/`](../conformance/v1), [`canonical/v1/`](../canonical/v1), [`schema.md`](schema.md), [`compatibility.md`](compatibility.md), [`conformance.md`](conformance.md), and runtime semantic rules in [`architecture.md`](architecture.md).
+- **Reference / diagnostic artifacts:** [`reference/python/`](../reference/python) (independent Python reference resolver used for cross-language differential testing), [`reference-implementation.md`](reference-implementation.md), [`reference-disagreements.md`](reference-disagreements.md), diagnostic `TraceStep` streams, and `engineVersion`. If explanatory notes diverge from machine-readable V1 fixtures, normative docs and `conformance/v1/` govern V1 compatibility.
 
 The following are **diagnostic / implementation details** and are not frozen
 for cross-implementation compatibility:

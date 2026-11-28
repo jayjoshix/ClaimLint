@@ -6,6 +6,9 @@ coverage/
 *.tsbuildinfo
 .env
 *.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
 
 # Publisher originals remain local; public provenance retains URLs and hashes.
 examples/real/sources/**/*

@@ -1,0 +1,453 @@
+{
+  "schemaVersion": "1.0",
+  "vectors": [
+    {
+      "id": "unicode-utf16-key-ordering",
+      "kind": "rawCanonicalJson",
+      "description": "UTF-16 code-unit key sorting and unescaped UTF-8 Unicode preservation.",
+      "expectedSha256": "cc4cd4f713a1875b916325e793105b9592304fc99f44c9b37b8adee7e186f6b4",
+      "variants": [
+        {
+          "\uE000": 1,
+          "\uD800\uDC00": 2,
+          "note": "€31.5bn — 日本語 🚀"
+        },
+        {
+          "note": "€31.5bn — 日本語 🚀",
+          "\uD800\uDC00": 2,
+          "\uE000": 1
+        }
+      ],
+      "distinct": [
+        {
+          "value": {
+            "\uE000": 2,
+            "\uD800\uDC00": 1,
+            "note": "€31.5bn — 日本語 🚀"
+          }
+        }
+      ]
+    },
+    {
+      "id": "raw-array-order-preserved",
+      "kind": "rawCanonicalJson",
+      "description": "Unnormalized arrays retain exact element order in canonicalJson.",
+      "expectedSha256": "013fc18f10321db7541276a147c99e8086d59ebb77cf34ed55bbbe2b7015995c",
+      "variants": [{ "items": ["b", "a"] }],
+      "distinct": [
+        {
+          "expectedSha256": "b1d0b4cea14579d39b89f6f13701a12df9dbcef8b29f951c30cc3dfaaa97fc44",
+          "value": { "items": ["a", "b"] }
+        }
+      ]
+    },
+    {
+      "id": "claim-spec-key-source-offset-invariance",
+      "kind": "claimSpec",
+      "description": "ClaimSpecV1 digest ignores object key order, source array order, and equivalent timezone offsets.",
+      "expectedSha256": "75f3ffc4132bdacb086f6e1582492032969180b39efb75d0449e6cd3baf47663",
+      "variants": [
+        {
+          "schemaVersion": "1.0",
+          "id": "northstar-cloud-q4-2026",
+          "title": "Northstar Q4 Cloud Net Sales > $31.0bn",
+          "description": "Synthetic claim with explicit exceptional paths. Review routes identify defined procedures; ClaimLint does not execute them.",
+          "reference": {
+            "entityId": "northstar",
+            "entityName": "Northstar Systems (fictional)",
+            "metricId": "cloud-net-sales",
+            "metricName": "Cloud Net Sales",
+            "metricDefinition": "Net external cloud segment revenue for the specified fiscal quarter, excluding intersegment sales, under fictional accounting definition v1.",
+            "definitionId": "cloud-net-sales-v1",
+            "unit": "USD_billion",
+            "reportingPeriod": {
+              "id": "FY2026-Q4",
+              "start": "2026-10-01T00:00:00Z",
+              "end": "2027-01-01T00:00:00Z",
+              "calendar": "northstar-fiscal-2026-v1"
+            }
+          },
+          "condition": { "comparator": ">", "strike": "31" },
+          "sources": [
+            {
+              "id": "issuer",
+              "name": "Fictional issuer earnings release",
+              "priority": 1
+            },
+            {
+              "id": "registry",
+              "name": "Fictional public filing registry",
+              "priority": 2
+            },
+            {
+              "id": "archive",
+              "name": "Fictional designated issuer archive",
+              "priority": 3,
+              "replaces": "issuer"
+            }
+          ],
+          "timing": {
+            "observationStart": "2026-10-01T00:00:00Z",
+            "observationEnd": "2027-01-01T00:00:00Z",
+            "publicationDeadline": "2027-02-01T00:00:00Z",
+            "determinationAt": "2027-02-03T00:00:00Z",
+            "settlementAt": "2027-02-04T00:00:00Z"
+          },
+          "policies": {
+            "missingData": "review",
+            "latePublication": "acceptUntilDetermination",
+            "sourceConflict": "precedence",
+            "corrections": "freezeAtDetermination",
+            "sourceReplacement": "fallback",
+            "metricDiscontinuation": "review",
+            "definitionDrift": "review",
+            "calendarChange": "review",
+            "corporateAction": "review",
+            "provisional": "finalOnly",
+            "units": "convertUSD",
+            "rounding": { "decimalPlaces": 1, "mode": "halfEven" },
+            "dispute": {
+              "processId": "synthetic-review-v1",
+              "description": "Synthetic procedure: refer the frozen evidence package to two independent reviewers; require unanimous written determination or leave settlement unresolved. No review decision is inferred by ClaimLint."
+            }
+          },
+          "payout": { "currency": "USD", "yes": "1", "no": "0" },
+          "provenance": {
+            "kind": "synthetic",
+            "publisher": "ClaimLint contributors",
+            "documentTitle": "Synthetic Northstar reported-number claim",
+            "normalizedFields": ["all fields are authored for this example"],
+            "interpretation": "Same economic reference, condition, sources, dates and payout as broken-demo.json. Policies explicitly add settlement behavior, including one decimal place half-even rounding of normalized observed billions (strike unchanged), known-at-determination corrections, and review contingencies. Review completeness is outside the executable model."
+          }
+        },
+        {
+          "provenance": {
+            "interpretation": "Same economic reference, condition, sources, dates and payout as broken-demo.json. Policies explicitly add settlement behavior, including one decimal place half-even rounding of normalized observed billions (strike unchanged), known-at-determination corrections, and review contingencies. Review completeness is outside the executable model.",
+            "normalizedFields": ["all fields are authored for this example"],
+            "documentTitle": "Synthetic Northstar reported-number claim",
+            "publisher": "ClaimLint contributors",
+            "kind": "synthetic"
+          },
+          "payout": { "no": "0", "yes": "1", "currency": "USD" },
+          "policies": {
+            "dispute": {
+              "description": "Synthetic procedure: refer the frozen evidence package to two independent reviewers; require unanimous written determination or leave settlement unresolved. No review decision is inferred by ClaimLint.",
+              "processId": "synthetic-review-v1"
+            },
+            "rounding": { "mode": "halfEven", "decimalPlaces": 1 },
+            "units": "convertUSD",
+            "provisional": "finalOnly",
+            "corporateAction": "review",
+            "calendarChange": "review",
+            "definitionDrift": "review",
+            "metricDiscontinuation": "review",
+            "sourceReplacement": "fallback",
+            "corrections": "freezeAtDetermination",
+            "sourceConflict": "precedence",
+            "latePublication": "acceptUntilDetermination",
+            "missingData": "review"
+          },
+          "timing": {
+            "settlementAt": "2027-02-04T05:30:00+05:30",
+            "determinationAt": "2027-02-02T19:00:00-05:00",
+            "publicationDeadline": "2027-02-01T00:00:00.000000000Z",
+            "observationEnd": "2027-01-01T00:00:00Z",
+            "observationStart": "2026-10-01T00:00:00Z"
+          },
+          "sources": [
+            {
+              "replaces": "issuer",
+              "priority": 3,
+              "name": "Fictional designated issuer archive",
+              "id": "archive"
+            },
+            {
+              "priority": 2,
+              "name": "Fictional public filing registry",
+              "id": "registry"
+            },
+            {
+              "priority": 1,
+              "name": "Fictional issuer earnings release",
+              "id": "issuer"
+            }
+          ],
+          "condition": { "strike": "31", "comparator": ">" },
+          "reference": {
+            "reportingPeriod": {
+              "calendar": "northstar-fiscal-2026-v1",
+              "end": "2027-01-01T00:00:00Z",
+              "start": "2026-10-01T00:00:00Z",
+              "id": "FY2026-Q4"
+            },
+            "unit": "USD_billion",
+            "definitionId": "cloud-net-sales-v1",
+            "metricDefinition": "Net external cloud segment revenue for the specified fiscal quarter, excluding intersegment sales, under fictional accounting definition v1.",
+            "metricName": "Cloud Net Sales",
+            "metricId": "cloud-net-sales",
+            "entityName": "Northstar Systems (fictional)",
+            "entityId": "northstar"
+          },
+          "description": "Synthetic claim with explicit exceptional paths. Review routes identify defined procedures; ClaimLint does not execute them.",
+          "title": "Northstar Q4 Cloud Net Sales > $31.0bn",
+          "id": "northstar-cloud-q4-2026",
+          "schemaVersion": "1.0"
+        }
+      ],
+      "distinct": []
+    },
+    {
+      "id": "claim-spec-large-decimal",
+      "kind": "claimSpec",
+      "description": "Large canonical decimal strings beyond IEEE-754 precision remain exact in ClaimSpecV1 hashing.",
+      "expectedSha256": "f489ee142268a082140ff86fb3258d361f83522d731f982c3c425f92804d1e5d",
+      "variants": [
+        {
+          "schemaVersion": "1.0",
+          "id": "northstar-cloud-q4-2026",
+          "title": "Northstar Q4 Cloud Net Sales > $31.0bn",
+          "description": "Synthetic claim with explicit exceptional paths. Review routes identify defined procedures; ClaimLint does not execute them.",
+          "reference": {
+            "entityId": "northstar",
+            "entityName": "Northstar Systems (fictional)",
+            "metricId": "cloud-net-sales",
+            "metricName": "Cloud Net Sales",
+            "metricDefinition": "Net external cloud segment revenue for the specified fiscal quarter, excluding intersegment sales, under fictional accounting definition v1.",
+            "definitionId": "cloud-net-sales-v1",
+            "unit": "USD_billion",
+            "reportingPeriod": {
+              "id": "FY2026-Q4",
+              "start": "2026-10-01T00:00:00Z",
+              "end": "2027-01-01T00:00:00Z",
+              "calendar": "northstar-fiscal-2026-v1"
+            }
+          },
+          "condition": {
+            "comparator": ">",
+            "strike": "90071992547409931234567890.000000001"
+          },
+          "sources": [
+            {
+              "id": "issuer",
+              "name": "Fictional issuer earnings release",
+              "priority": 1
+            },
+            {
+              "id": "registry",
+              "name": "Fictional public filing registry",
+              "priority": 2
+            },
+            {
+              "id": "archive",
+              "name": "Fictional designated issuer archive",
+              "priority": 3,
+              "replaces": "issuer"
+            }
+          ],
+          "timing": {
+            "observationStart": "2026-10-01T00:00:00Z",
+            "observationEnd": "2027-01-01T00:00:00Z",
+            "publicationDeadline": "2027-02-01T00:00:00Z",
+            "determinationAt": "2027-02-03T00:00:00Z",
+            "settlementAt": "2027-02-04T00:00:00Z"
+          },
+          "policies": {
+            "missingData": "review",
+            "latePublication": "acceptUntilDetermination",
+            "sourceConflict": "precedence",
+            "corrections": "freezeAtDetermination",
+            "sourceReplacement": "fallback",
+            "metricDiscontinuation": "review",
+            "definitionDrift": "review",
+            "calendarChange": "review",
+            "corporateAction": "review",
+            "provisional": "finalOnly",
+            "units": "convertUSD",
+            "rounding": { "decimalPlaces": 1, "mode": "halfEven" },
+            "dispute": {
+              "processId": "synthetic-review-v1",
+              "description": "Synthetic procedure: refer the frozen evidence package to two independent reviewers; require unanimous written determination or leave settlement unresolved. No review decision is inferred by ClaimLint."
+            }
+          },
+          "payout": { "currency": "USD", "yes": "1", "no": "0" },
+          "provenance": {
+            "kind": "synthetic",
+            "publisher": "ClaimLint contributors",
+            "documentTitle": "Synthetic Northstar reported-number claim",
+            "normalizedFields": ["all fields are authored for this example"],
+            "interpretation": "Same economic reference, condition, sources, dates and payout as broken-demo.json. Policies explicitly add settlement behavior, including one decimal place half-even rounding of normalized observed billions (strike unchanged), known-at-determination corrections, and review contingencies. Review completeness is outside the executable model."
+          }
+        }
+      ],
+      "distinct": []
+    },
+    {
+      "id": "evidence-duplicates-offsets-conflicting-ids",
+      "kind": "evidenceSet",
+      "description": "EvidenceSet defaults omitted events, coalesces identical canonical duplicates, normalizes offsets, and preserves conflicting records under one ID.",
+      "expectedSha256": "f374c103d70447b221456fc3ed1b9303618dac106e834e3ff1ad34ef281bd15d",
+      "variants": [
+        {
+          "observations": [
+            {
+              "id": "release-v1",
+              "sourceId": "issuer",
+              "entityId": "northstar",
+              "metricId": "cloud-net-sales",
+              "definitionId": "cloud-net-sales-v1",
+              "value": "31000",
+              "unit": "USD_million",
+              "reportingPeriod": {
+                "id": "FY2026-Q4",
+                "start": "2026-10-01T00:00:00Z",
+                "end": "2027-01-01T00:00:00Z",
+                "calendar": "northstar-fiscal-2026-v1"
+              },
+              "publishedAt": "2027-01-28T12:00:00Z",
+              "availableAt": "2027-01-28T12:01:00Z",
+              "status": "final",
+              "revisionId": "v1"
+            }
+          ],
+          "events": []
+        },
+        {
+          "observations": [
+            {
+              "revisionId": "v1",
+              "status": "final",
+              "availableAt": "2027-01-28T07:01:00-05:00",
+              "publishedAt": "2027-01-28T17:30:00.000000000+05:30",
+              "reportingPeriod": {
+                "calendar": "northstar-fiscal-2026-v1",
+                "end": "2027-01-01T00:00:00Z",
+                "start": "2026-10-01T00:00:00Z",
+                "id": "FY2026-Q4"
+              },
+              "unit": "USD_million",
+              "value": "31000",
+              "definitionId": "cloud-net-sales-v1",
+              "metricId": "cloud-net-sales",
+              "entityId": "northstar",
+              "sourceId": "issuer",
+              "id": "release-v1"
+            },
+            {
+              "id": "release-v1",
+              "sourceId": "issuer",
+              "entityId": "northstar",
+              "metricId": "cloud-net-sales",
+              "definitionId": "cloud-net-sales-v1",
+              "value": "31000",
+              "unit": "USD_million",
+              "reportingPeriod": {
+                "id": "FY2026-Q4",
+                "start": "2026-10-01T00:00:00Z",
+                "end": "2027-01-01T00:00:00Z",
+                "calendar": "northstar-fiscal-2026-v1"
+              },
+              "publishedAt": "2027-01-28T12:00:00Z",
+              "availableAt": "2027-01-28T12:01:00Z",
+              "status": "final",
+              "revisionId": "v1"
+            }
+          ]
+        }
+      ],
+      "distinct": [
+        {
+          "expectedSha256": "0f9b57b9f28185c3cc0cb6d16ee64705e3b844313798a67f87cdb1912076e9b2",
+          "value": {
+            "observations": [
+              {
+                "id": "release-v1",
+                "sourceId": "issuer",
+                "entityId": "northstar",
+                "metricId": "cloud-net-sales",
+                "definitionId": "cloud-net-sales-v1",
+                "value": "31000",
+                "unit": "USD_million",
+                "reportingPeriod": {
+                  "id": "FY2026-Q4",
+                  "start": "2026-10-01T00:00:00Z",
+                  "end": "2027-01-01T00:00:00Z",
+                  "calendar": "northstar-fiscal-2026-v1"
+                },
+                "publishedAt": "2027-01-28T12:00:00Z",
+                "availableAt": "2027-01-28T12:01:00Z",
+                "status": "final",
+                "revisionId": "v1"
+              },
+              {
+                "id": "release-v1",
+                "sourceId": "issuer",
+                "entityId": "northstar",
+                "metricId": "cloud-net-sales",
+                "definitionId": "cloud-net-sales-v1",
+                "value": "32000",
+                "unit": "USD_million",
+                "reportingPeriod": {
+                  "id": "FY2026-Q4",
+                  "start": "2026-10-01T00:00:00Z",
+                  "end": "2027-01-01T00:00:00Z",
+                  "calendar": "northstar-fiscal-2026-v1"
+                },
+                "publishedAt": "2027-01-28T12:00:00Z",
+                "availableAt": "2027-01-28T12:01:00Z",
+                "status": "final",
+                "revisionId": "v1"
+              }
+            ],
+            "events": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-offset-vs-optional-settlement-attempt",
+      "kind": "evaluationContext",
+      "description": "EvaluationContext normalizes UTC offsets and keeps omitted settlementAttemptAt distinct from explicit equal settlementAttemptAt.",
+      "expectedSha256": "c1cc5e960288cda8772e455bdb5186f6a8417d2e9e8b222a2f77f9ce4aa36a6e",
+      "variants": [
+        { "asOf": "2027-02-05T12:00:00Z" },
+        { "asOf": "2027-02-05T17:30:00.000+05:30" }
+      ],
+      "distinct": [
+        {
+          "expectedSha256": "4abbe5df48b6ea82c5cdf165a49152fd225abb4a486c3f3ca5b065606fe77ead",
+          "value": {
+            "asOf": "2027-02-05T12:00:00Z",
+            "settlementAttemptAt": "2027-02-05T12:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resolution-semantic-projection",
+      "kind": "semanticResolution",
+      "description": "SemanticResolution digest ignores engineVersion/trace and deduplicates/sorts evidenceUsed.",
+      "expectedSha256": "4f417d9deb7c8662f7b9cc8d3837dd2259c2391d1c78e46f63a7892f2ebab49d",
+      "variants": [
+        {
+          "engineVersion": "0.1.1",
+          "status": "NO",
+          "terminal": true,
+          "payout": { "currency": "USD", "amount": "0" },
+          "reasonCodes": ["CONDITION_EVALUATED"],
+          "evidenceUsed": ["obs-b", "obs-a", "obs-b"],
+          "trace": []
+        },
+        {
+          "engineVersion": "0.1.1-pyref",
+          "status": "NO",
+          "terminal": true,
+          "payout": { "currency": "USD", "amount": "0" },
+          "reasonCodes": ["CONDITION_EVALUATED"],
+          "evidenceUsed": ["obs-a", "obs-b"],
+          "trace": [{ "code": "EXACT_COMPARISON", "data": {} }]
+        }
+      ],
+      "distinct": []
+    }
+  ]
+}

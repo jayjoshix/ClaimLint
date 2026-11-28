@@ -220,11 +220,15 @@ pnpm test
 pnpm build
 pnpm run test:stateful
 pnpm run test:mutations
+pnpm run test:differential
 ```
 
 The [adversarial review](docs/adversarial-review.md) preserves reproduced defects,
-regressions and property limitations, and [adversarial testing](docs/adversarial-testing.md)
-documents the stateful lifecycle invariants and V1 semantic mutation catalogue.
+regressions and property limitations, [adversarial testing](docs/adversarial-testing.md)
+documents the stateful lifecycle invariants and V1 semantic mutation catalogue, and
+[the independent Python reference implementation](docs/reference-implementation.md) plus
+[reference disagreements](docs/reference-disagreements.md) document independent cross-language
+differential verification against ClaimLint V1 semantics.
 Reproducible issues and focused corrections are welcome; see [security reporting](SECURITY.md).
 
 ## Related work and license

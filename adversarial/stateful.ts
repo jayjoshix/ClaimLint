@@ -346,6 +346,17 @@ export interface LifecycleModelState {
   sawPending: boolean;
   malformedInjected: boolean;
   coverage: LifecycleCoverage;
+  onCheckpoint?: (cp: LifecycleCheckpointEmission) => void;
+}
+
+export interface LifecycleCheckpointEmission {
+  spec: ClaimSpecV1;
+  evidence: EvidenceSet;
+  context: EvaluationContext;
+  result: ResolutionResult;
+  semanticDigest: string;
+  checkpointTags: string[];
+  commands: string[];
 }
 
 export interface LifecycleSystem {
@@ -778,6 +789,44 @@ function verifyStepInvariants(
             ? 7
             : decisionSlot,
       decisionSlot,
+    });
+  }
+
+  if (model.onCheckpoint) {
+    const tags: string[] = [];
+    if (decisionSlot < 2) tags.push('beforePublication');
+    if (decisionSlot < 5) tags.push('beforeDetermination');
+    if (decisionSlot >= 5) tags.push('afterDetermination');
+    if (isHistoricalAttempt) tags.push('settlementAttempt');
+    if (evidence.observations.length > 0 && decisionSlot >= 2) {
+      tags.push('afterPublication');
+    }
+    if (model.coverage.pubAvailSeparation && decisionSlot >= 5) {
+      tags.push('afterDelayedAvailability');
+    }
+    if (evidence.observations.some((o) => o.revises !== undefined)) {
+      tags.push('afterRevision');
+    }
+    if (evidence.events.some((e) => e.type === 'sourceOutage')) {
+      tags.push('afterOutage');
+    }
+    if (evidence.events.some((e) => e.type === 'sourceReplacement')) {
+      tags.push('afterReplacement');
+    }
+    if (
+      evidence.observations.some((o) => slotIndex(o.availableAt) > cutoffSlot)
+    ) {
+      tags.push('postFinalityCorrection');
+    }
+    if (tags.length === 0) tags.push('settlementAttempt');
+    model.onCheckpoint({
+      spec: model.spec,
+      evidence: structuredClone(evidence),
+      context: structuredClone(context),
+      result: r1,
+      semanticDigest: semDigest,
+      checkpointTags: tags,
+      commands: [...model.recordedCommands],
     });
   }
 }
@@ -1229,6 +1278,7 @@ export interface StatefulRunOptions {
   seed?: number;
   path?: string;
   maxCommands?: number;
+  onCheckpoint?: (cp: LifecycleCheckpointEmission) => void;
 }
 
 export interface StatefulCounterexample {
@@ -1300,6 +1350,9 @@ export function runStatefulLifecycleSuite(
           sawPending: false,
           malformedInjected: false,
           coverage: emptyCoverage(),
+          ...(options.onCheckpoint !== undefined
+            ? { onCheckpoint: options.onCheckpoint }
+            : {}),
         };
         const system: LifecycleSystem = { spec };
         try {

@@ -617,3 +617,209 @@ test('generated exact integer comparisons agree with independent bigint oracle',
     { seed: 18472941, numRuns: 1000 },
   );
 });
+
+test('premature parent anchors in-window revision and preserves lineage in evidenceUsed', () => {
+  const s = spec();
+  const prem = observation({
+    id: 'obs-prem',
+    value: '999',
+    publishedAt: '2026-12-15T00:00:00Z',
+    availableAt: '2026-12-15T00:00:00Z',
+  });
+  const premOnly = resolve(s, evidence([prem]), context);
+  assert.equal(premOnly.status, 'REVIEW_REQUIRED');
+  assert.equal(premOnly.reasonCodes[0], 'MISSING_DATA_REVIEW');
+
+  const fix = observation({
+    id: 'obs-fix',
+    revises: 'obs-prem',
+    value: '32',
+    publishedAt: '2027-02-01T00:00:00Z',
+    availableAt: '2027-02-01T00:00:00Z',
+  });
+  const settled = resolve(s, evidence([prem, fix]), context);
+  assert.equal(settled.status, 'YES');
+  assert.equal(settled.reasonCodes[0], 'CONDITION_EVALUATED');
+  assert.deepEqual(settled.evidenceUsed, ['obs-fix', 'obs-prem']);
+});
+
+test('same-source conflict attribution respects sourceConflict policy modes', () => {
+  const sameA = observation({ id: 'a', value: '30' });
+  const sameB = observation({ id: 'b', value: '32' });
+
+  const sPrec = spec();
+  sPrec.policies.sourceConflict = 'precedence';
+  assert.equal(
+    resolve(sPrec, evidence([sameA, sameB]), context).reasonCodes[0],
+    'SAME_SOURCE_CONFLICT',
+  );
+
+  const sRev = spec();
+  sRev.policies.sourceConflict = 'review';
+  assert.equal(
+    resolve(sRev, evidence([sameA, sameB]), context).reasonCodes[0],
+    'SOURCE_CONFLICT_REVIEW',
+  );
+
+  const sUnset = spec();
+  delete sUnset.policies.sourceConflict;
+  assert.equal(
+    resolve(sUnset, evidence([sameA, sameB]), context).reasonCodes[0],
+    'SOURCE_CONFLICT_POLICY_MISSING',
+  );
+});
+
+test('validated revision parent lineage propagates into provisional, unit, and conflict exits', () => {
+  const parent = observation({ id: 'o1', value: '32' });
+  const child = observation({
+    id: 'o2',
+    revises: 'o1',
+    value: '32',
+    publishedAt: '2027-01-21T00:00:00Z',
+    availableAt: '2027-01-21T00:01:00Z',
+  });
+  const prov = observation({
+    id: 'o3',
+    sourceId: 'registry',
+    value: '30',
+    status: 'provisional',
+  });
+
+  const sProvRev = spec();
+  sProvRev.policies.sourceConflict = 'review';
+  sProvRev.policies.provisional = 'review';
+  const rProvRev = resolve(sProvRev, evidence([parent, child, prov]), context);
+  assert.equal(rProvRev.reasonCodes[0], 'PROVISIONAL_REVIEW');
+  assert.deepEqual(rProvRev.evidenceUsed, ['o1', 'o3']);
+
+  const sProvMiss = spec();
+  sProvMiss.policies.sourceConflict = 'review';
+  delete sProvMiss.policies.provisional;
+  const rProvMiss = resolve(
+    sProvMiss,
+    evidence([parent, child, prov]),
+    context,
+  );
+  assert.equal(rProvMiss.reasonCodes[0], 'PROVISIONAL_POLICY_MISSING');
+  assert.deepEqual(rProvMiss.evidenceUsed, ['o1', 'o3']);
+
+  const otherUnit = observation({
+    id: 'o3',
+    sourceId: 'registry',
+    unit: 'USD',
+    value: '32000000000',
+  });
+  const sUnitMiss = spec();
+  sUnitMiss.policies.sourceConflict = 'review';
+  delete sUnitMiss.policies.units;
+  const rUnitMiss = resolve(
+    sUnitMiss,
+    evidence([parent, child, otherUnit]),
+    context,
+  );
+  assert.equal(rUnitMiss.reasonCodes[0], 'UNIT_POLICY_MISSING');
+  assert.deepEqual(rUnitMiss.evidenceUsed, ['o1', 'o3']);
+
+  const rSameSrc = resolve(
+    spec(),
+    evidence([parent, child, observation({ id: 'o3', value: '30' })]),
+    context,
+  );
+  assert.equal(rSameSrc.reasonCodes[0], 'SAME_SOURCE_CONFLICT');
+  assert.deepEqual(rSameSrc.evidenceUsed, ['o1', 'o2', 'o3']);
+});
+
+test('contingency conflict takes precedence ahead of contingency review and exact outage boundary retains cached obs', () => {
+  const sCont = spec();
+  sCont.policies.corporateAction = 'yes';
+  sCont.policies.calendarChange = 'no';
+  sCont.policies.definitionDrift = 'review';
+  const rCont = resolve(
+    sCont,
+    evidence(
+      [observation({ id: 'o1' })],
+      [
+        event('corporateAction'),
+        {
+          ...event('calendarChange'),
+          id: 'e-cal',
+          occurredAt: '2026-12-21T00:00:00Z',
+          availableAt: '2026-12-21T00:00:00Z',
+        },
+        {
+          ...event('definitionDrift'),
+          id: 'e-dd',
+          occurredAt: '2026-12-22T00:00:00Z',
+          availableAt: '2026-12-22T00:00:00Z',
+        },
+      ],
+    ),
+    { asOf: '2027-02-05T00:00:00Z' },
+  );
+  assert.equal(rCont.status, 'UNDEFINED');
+  assert.equal(rCont.reasonCodes[0], 'CONTINGENCY_POLICY_CONFLICT');
+
+  const obs = observation({ id: 'o1' });
+  const eqOutage = {
+    ...event('sourceOutage'),
+    id: 'evt-eq',
+    occurredAt: obs.availableAt,
+    availableAt: obs.availableAt,
+  };
+  const rEq = resolve(spec(), evidence([obs], [eqOutage]), context);
+  assert.equal(rEq.status, 'YES');
+  assert.deepEqual(rEq.evidenceUsed, ['evt-eq', 'o1']);
+
+  const sContOrder = spec();
+  sContOrder.policies.sourceConflict = 'review';
+  delete sContOrder.policies.metricDiscontinuation;
+  delete sContOrder.policies.definitionDrift;
+  const rContOrder = resolve(
+    sContOrder,
+    evidence(
+      [
+        observation({
+          id: 'obs-0',
+          sourceId: 'issuer',
+          definitionId: 'wrong-def',
+        }),
+      ],
+      [{ ...event('metricDiscontinuation', 'registry'), id: 'evt-2' }],
+    ),
+    context,
+  );
+  assert.equal(rContOrder.status, 'UNDEFINED');
+  assert.equal(
+    rContOrder.reasonCodes[0],
+    'METRIC_DISCONTINUATION_POLICY_MISSING',
+  );
+  assert.deepEqual(rContOrder.evidenceUsed, ['evt-2', 'obs-0']);
+
+  const sDefIndep = spec();
+  delete sDefIndep.policies.sourceConflict;
+  delete sDefIndep.policies.sourceReplacement;
+  const rDefIndep = resolve(
+    sDefIndep,
+    evidence(
+      [
+        observation({
+          id: 'obs-0',
+          sourceId: 'registry',
+          definitionId: 'wrong-def',
+        }),
+      ],
+      [
+        {
+          ...event('sourceOutage', 'issuer'),
+          id: 'evt-0',
+          occurredAt: '2027-01-25T00:00:00Z',
+          availableAt: '2027-01-25T00:00:00Z',
+        },
+      ],
+    ),
+    context,
+  );
+  assert.equal(rDefIndep.status, 'UNDEFINED');
+  assert.equal(rDefIndep.reasonCodes[0], 'SOURCE_REPLACEMENT_POLICY_MISSING');
+  assert.deepEqual(rDefIndep.evidenceUsed, ['evt-0', 'obs-0']);
+});

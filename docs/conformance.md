@@ -107,8 +107,10 @@ and `digests.semanticResolution`:
 
 ### Stable vs implementation-specific behavior
 
-- **Semantically stable:** `status`, `terminal`, `payout`, `reviewProcessId`, `reasonCodes`, `evidenceUsed`, canonical digests (`claimSpec`, `evidenceSet`, `evaluationContext`, `semanticResolution`), and `CL001`–`CL003` static issue codes.
+- **Semantically stable:** `status`, `terminal`, `payout`, `reviewProcessId`, `reasonCodes` (V1 emits one primary code; canonical digests preserve array order), `evidenceUsed` (deduplicated and sorted by UTF-16 code unit), canonical digests (`claimSpec`, `evidenceSet`, `evaluationContext`, `semanticResolution`), and `CL001`–`CL003` static issue codes.
 - **Implementation-specific (not checked for cross-language equality):** `engineVersion`, `trace` step sequence and `SPEC_ISSUE` error messages, and CLI human-readable prose.
+- **Schema validator scope for independent implementations:** Custom or embedded JSON Schema validators (such as the zero-dependency Python reference validator in [`reference/python/`](../reference/python)) only need to support the Draft 2020-12 keyword subset exercised by [`schemas/v1/`](../schemas/v1), provided they **fail closed** (raise/reject rather than silently ignore) if any unsupported schema keyword or type is encountered.
+- **Normative vs reference boundary:** [`schemas/v1/`](../schemas/v1), [`conformance/v1/`](../conformance/v1), [`canonical/v1/`](../canonical/v1), [`schema.md`](schema.md), [`compatibility.md`](compatibility.md), [`conformance.md`](conformance.md), and the settlement rules in [`architecture.md`](architecture.md) define the normative V1 contract; `reference/python/` and differential test artifacts are verification harnesses.
 
 ## Running the conformance corpus
 
