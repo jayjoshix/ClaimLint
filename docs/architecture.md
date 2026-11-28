@@ -272,3 +272,16 @@ A deterministic contingency can route a represented event to a named process.
 An operator's independent invocation of review requires a separate input/state;
 merely naming its process does not supply that invocation. v1 does not execute
 governance actions, amended terms, discretionary allocations or resettlement.
+
+## Provenance and interoperability boundary
+
+```text
+source material ──▶ provenance (ProvenanceManifestV1 via claimSpecDigest)
+        │
+        └─[manual normalization]──▶ ClaimSpecV1 ──▶ resolution ──▶ adversarial verification
+
+external settlement spec ──▶ bounded adapter ──▶ ClaimSpecV1 + adapter provenance
+```
+
+- [`provenance.ts`](../src/provenance.ts) defines [`ProvenanceManifestV1`](provenance.md), linking ClaimSpec JSON Pointers to referenced URIs or local SHA-256 content-verified documents plus explicit `unsupportedRules[]` without modifying `ClaimSpecV1`, `digestClaimSpec`, or resolver execution. Human extraction and interpretation of legal text remain strictly outside the executable verifier.
+- External specification adapters (such as the repo-side [MarketSpec interop demo](marketspec-interop.md) in `interop/marketspec/`) translate only strictly aligned subsets fail-closed into `ClaimSpecV1` + provenance manifests and remain outside the frozen V1 settlement core.

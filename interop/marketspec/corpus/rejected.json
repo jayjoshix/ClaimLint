@@ -1,0 +1,286 @@
+{
+  "corpusVersion": "1.0",
+  "upstreamRepository": "https://github.com/sangtrx/marketspec",
+  "upstreamRevision": "40c82f85b6a461f6b9f9c6478ce207921bd666d3",
+  "cases": [
+    {
+      "id": "golden-dst-boundaries-multi-timestamp",
+      "source": "marketspec-v0.1-golden:dst-boundaries",
+      "stage": "evidence",
+      "expectedErrorCode": "UNSUPPORTED_MULTI_TIMESTAMP_SERIES",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "golden",
+        "event_id": "dst-boundaries",
+        "predicate": { "operator": "above", "threshold": "100.00" },
+        "window": {
+          "start": "2026-11-01T01:30:00-04:00",
+          "end": "2026-11-01T01:30:00-05:00",
+          "timezone": "America/New_York"
+        },
+        "source": { "id": "official-feed", "field": "value" },
+        "aggregation": "last",
+        "sampling": "all",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-11-01T01:30:00-04:00",
+          "value": "99",
+          "final": true,
+          "revision": 1
+        },
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-11-01T01:30:00-05:00",
+          "value": "101",
+          "final": true,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "id": "golden-invalid-window",
+      "source": "marketspec-v0.1-golden:invalid-window",
+      "stage": "contract",
+      "expectedErrorCode": "INVALID_WINDOW",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "golden",
+        "event_id": "invalid-window",
+        "predicate": { "operator": "above", "threshold": "100.00" },
+        "window": {
+          "start": "2026-09-20T00:00:00Z",
+          "end": "2026-09-19T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "official-feed", "field": "value" },
+        "aggregation": "last",
+        "sampling": "all",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      }
+    },
+    {
+      "id": "golden-unsupported-version",
+      "source": "marketspec-v0.1-golden:unsupported-version",
+      "stage": "contract",
+      "expectedErrorCode": "UNSUPPORTED_SCHEMA_VERSION",
+      "contract": {
+        "schema_version": "0.2",
+        "market_id": "golden",
+        "event_id": "unsupported-version",
+        "predicate": { "operator": "above", "threshold": "100.00" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "official-feed", "field": "value" },
+        "aggregation": "last",
+        "sampling": "all",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      }
+    },
+    {
+      "id": "unsupported-tie-insufficient",
+      "source": "synthetic-rejected",
+      "stage": "contract",
+      "expectedErrorCode": "UNSUPPORTED_TIE_BEHAVIOR",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "temp",
+        "event_id": "tie-insufficient",
+        "predicate": { "operator": "above", "threshold": "100" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "feed", "field": "temp" },
+        "aggregation": "last",
+        "sampling": "latest",
+        "revision_policy": "final_only",
+        "tie_behavior": "insufficient",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      }
+    },
+    {
+      "id": "unsupported-aggregation-mean",
+      "source": "synthetic-rejected",
+      "stage": "contract",
+      "expectedErrorCode": "UNSUPPORTED_AGGREGATION",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "temp",
+        "event_id": "mean-agg",
+        "predicate": { "operator": "above", "threshold": "50" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "feed", "field": "temp" },
+        "aggregation": "mean",
+        "sampling": "all",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      }
+    },
+    {
+      "id": "unsupported-aggregation-min",
+      "source": "synthetic-rejected",
+      "stage": "contract",
+      "expectedErrorCode": "UNSUPPORTED_AGGREGATION",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "temp",
+        "event_id": "min-agg",
+        "predicate": { "operator": "below", "threshold": "0" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "feed", "field": "temp" },
+        "aggregation": "min",
+        "sampling": "all",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      }
+    },
+    {
+      "id": "unsupported-fallback-invalid",
+      "source": "synthetic-rejected",
+      "stage": "contract",
+      "expectedErrorCode": "UNSUPPORTED_FALLBACK",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "temp",
+        "event_id": "fallback-invalid",
+        "predicate": { "operator": "above", "threshold": "100" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "feed", "field": "temp" },
+        "aggregation": "last",
+        "sampling": "latest",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "invalid",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      }
+    },
+    {
+      "id": "unsupported-custom-outcomes",
+      "source": "synthetic-rejected",
+      "stage": "contract",
+      "expectedErrorCode": "UNSUPPORTED_OUTCOMES",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "temp",
+        "event_id": "custom-outcomes",
+        "predicate": { "operator": "above", "threshold": "100" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "feed", "field": "temp" },
+        "aggregation": "last",
+        "sampling": "latest",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "LONG_PAYOUT",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "VOID"
+        }
+      }
+    },
+    {
+      "id": "unsafe-identifier-rejection",
+      "source": "synthetic-rejected",
+      "stage": "contract",
+      "expectedErrorCode": "UNSUPPORTED_IDENTIFIER",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "unsafe/market id",
+        "event_id": "bad-id",
+        "predicate": { "operator": "above", "threshold": "10" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "feed", "field": "temp" },
+        "aggregation": "last",
+        "sampling": "latest",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      }
+    }
+  ]
+}

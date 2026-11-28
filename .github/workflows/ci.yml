@@ -23,9 +23,12 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: node dist/cli.js conformance
+      - run: node dist/cli.js provenance verify examples/provenance/synthetic-claim.json examples/provenance/synthetic-provenance.json --strict --format json
+      - run: node dist/cli.js provenance verify examples/real/prophetx-gemini-nov2026-100m/claim.draft.json examples/real/prophetx-gemini-nov2026-100m/provenance.manifest.json --allow-draft --format json
       - run: python3 -B reference/python/run_tests.py
       - run: python3 -B reference/python/run_conformance.py
       - run: pnpm run test:stateful
       - run: pnpm run test:mutations
       - run: pnpm run test:differential
+      - run: pnpm run test:interop
       - run: node dist/cli.js check examples/hardened-demo.json --runs 100 --seed 18472941 --format json

@@ -170,6 +170,17 @@ pnpm build
 pnpm claimlint conformance
 ```
 
+### Provenance & bounded interoperability
+
+Audit where normalized [`ClaimSpecV1`](docs/schema.md) terms originate via standalone [`ProvenanceManifestV1`](docs/provenance.md) bindings (`--strict` requires valid specs, `0` unbound fields, and local SHA-256 verification for `content-verified` documents; `--allow-draft` inspects intentionally incomplete drafts):
+
+```sh
+pnpm claimlint provenance verify examples/provenance/synthetic-claim.json examples/provenance/synthetic-provenance.json --strict
+pnpm claimlint provenance verify examples/real/prophetx-gemini-nov2026-100m/claim.draft.json examples/real/prophetx-gemini-nov2026-100m/provenance.manifest.json --allow-draft
+```
+
+Repository-side interoperability analysis for [MarketSpec](docs/marketspec-interop.md) (`interop/marketspec/`) demonstrates fail-closed translation and outcome equivalence over the aligned subset while surfacing unmodeled ClaimLint contingency assumptions via `check`, without adding runtime dependencies or expanding V1 semantics (`pnpm run test:interop`).
+
 The versioned corpus in [`conformance/v1/`](conformance/v1) and public Draft
 2020-12 schemas in [`schemas/v1/`](schemas/v1) provide offline, reproducible
 semantic vectors and canonical SHA-256 identities so an independent

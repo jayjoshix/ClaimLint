@@ -1,0 +1,357 @@
+{
+  "provenanceVersion": "1.0",
+  "claimId": "PROPHX-65632-GEMINI-NOV2026-100M",
+  "claimSpecDigest": "b05ce7bf4149114fe4e8afe0f0edcdc07c728dfc5b92b163216ffc897a0b32e7",
+  "notes": "Provenance manifest for the deliberately incomplete ProphetX/Gemini November 2026 draft (claim.draft.json). All source documents use verificationMode 'referenced' because archival PDFs/HTML responses are catalogued by SHA-256 in sources/*-manifest.json and are intentionally omitted from the repository.",
+  "documents": [
+    {
+      "id": "prophetx-filing-65632-exact",
+      "title": "ProphetX LLC - Certification Pursuant to CFTC Regulation 40.2(a): Will Gemini's event contract notional traded volume exceed $100 million in November 2026? Event Contract",
+      "publisher": "ProphetX LLC (published by CFTC)",
+      "documentType": "filing",
+      "verificationMode": "referenced",
+      "sourceUri": "https://www.cftc.gov/filings/ptc/ptc10232635990.pdf",
+      "retrievedAt": "2026-11-13T03:03:19.305783+00:00",
+      "notes": "CFTC product filing 65632 (Appendix A). External PDF SHA-256 recorded in sources/filing-manifest.json as e51b6032818f9d83a4b296fadf7568dc40aec998bbfdc6884a17a7f56f3081ec; bytes are not committed in git."
+    },
+    {
+      "id": "prophetx-filing-65633-series",
+      "title": "ProphetX LLC — Certification of an Event Contract Series Pursuant to CFTC Regulation 40.2(d): Gemini Monthly Event Contract Volume Contracts",
+      "publisher": "ProphetX LLC (published by CFTC)",
+      "documentType": "filing",
+      "verificationMode": "referenced",
+      "sourceUri": "https://www.cftc.gov/filings/ptc/ptc10232635996.pdf",
+      "retrievedAt": "2026-11-13T03:03:22.862363+00:00",
+      "notes": "CFTC series filing 65633. External PDF SHA-256 recorded in sources/filing-manifest.json as 12ee91e4a4eeb102fbc9316d043c30a3f4fe1e9c131f89759212e2912c2207a5; bytes are not committed in git."
+    },
+    {
+      "id": "prophetx-rulebook-v4",
+      "title": "ProphetX LLC Rulebook, Version 4.0 - Effective October 23, 2026",
+      "publisher": "ProphetX LLC",
+      "documentType": "rulebook",
+      "verificationMode": "referenced",
+      "sourceUri": "https://framerusercontent.com/assets/KqKth9m1WKMrm4vVYg6zYaHG1g.pdf",
+      "retrievedAt": "2026-11-13T03:05:03.870838+00:00",
+      "version": "4.0",
+      "notes": "Incorporated ProphetX rulebook. External PDF SHA-256 recorded in sources/rulebook-manifest.json as 7ad48df7810513e50212337e4475e6bc32b5c25690ada6ab2f9c2806cb7a3636; bytes are not committed in git."
+    },
+    {
+      "id": "gemini-titan-trade-market-data",
+      "title": "Gemini Market and Trade Data",
+      "publisher": "Gemini",
+      "documentType": "methodology",
+      "verificationMode": "referenced",
+      "sourceUri": "https://www.gemini.com/titan/trade-and-market-data",
+      "retrievedAt": "2026-11-13T03:08:02.022568+00:00",
+      "notes": "Public report interface for Gemini Titan Market Data and Trade Data documented in sources/gemini-manifest.json."
+    },
+    {
+      "id": "gemini-volume-spec",
+      "title": "Volume — Gemini Prediction Markets API",
+      "publisher": "Gemini",
+      "documentType": "methodology",
+      "verificationMode": "referenced",
+      "sourceUri": "https://developer.gemini.com/prediction-markets-spec/volume",
+      "retrievedAt": "2026-11-13T03:06:55.532482+00:00",
+      "notes": "Explanatory API documentation for Gemini hourly top-level prediction-market volume documented in sources/gemini-manifest.json."
+    }
+  ],
+  "bindings": [
+    {
+      "claimPath": "/schemaVersion",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Cover / Appendix A", "page": 1 },
+      "derivation": "NORMALIZED",
+      "notes": "ClaimLint V1 target container schema version selected for draft representation."
+    },
+    {
+      "claimPath": "/id",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Filing Header", "page": 1 },
+      "derivation": "NORMALIZED",
+      "notes": "Normalized repository identifier derived from CFTC Product Filing 65632, November 2026, and $100M threshold."
+    },
+    {
+      "claimPath": "/title",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "NORMALIZED",
+      "ruleId": "PX01",
+      "notes": "Retains exact contract question from Filing 65632 prefixed with 'UNSUPPORTED NORMALIZATION DRAFT:'."
+    },
+    {
+      "claimPath": "/description",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "POLICY_INTERPRETATION",
+      "interpretationNote": "Draft explicitly flags omitted timing bounds, empty policies, and non-representable per-trade-date / Rule 5.2 terms rather than inventing executable approximations."
+    },
+    {
+      "claimPath": "/reference/entityId",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "NORMALIZED",
+      "notes": "Canonical slug for Gemini Titan, LLC."
+    },
+    {
+      "claimPath": "/reference/entityName",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "DIRECT",
+      "excerpt": "Gemini Titan, LLC, including a successor to the same market designation"
+    },
+    {
+      "claimPath": "/reference/metricId",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "NORMALIZED"
+    },
+    {
+      "claimPath": "/reference/metricName",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "NORMALIZED",
+      "notes": "Standardized label combining Reference Volume and target event-contract scope from Appendix A p. 5."
+    },
+    {
+      "claimPath": "/reference/metricDefinition",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "POLICY_INTERPRETATION",
+      "ruleId": "PX03",
+      "interpretationNote": "Summarizes Appendix A pp. 5-6 notional aggregation and exclusion criteria in prose; ClaimLint V1 does not compute multi-date or contract-multiplier summation."
+    },
+    {
+      "claimPath": "/reference/definitionId",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Filing Certification", "page": 1 },
+      "derivation": "NORMALIZED"
+    },
+    {
+      "claimPath": "/reference/unit",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "DIRECT",
+      "ruleId": "PX01"
+    },
+    {
+      "claimPath": "/reference/reportingPeriod/id",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "NORMALIZED",
+      "ruleId": "PX05"
+    },
+    {
+      "claimPath": "/reference/reportingPeriod/calendar",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "POLICY_INTERPRETATION",
+      "ruleId": "PX05",
+      "interpretationNote": "Records reported November 1-30, 2026 trade-date identity explicitly while leaving fixed V1 start/end instants unbound because trade-date attribution cannot be collapsed into fixed clock bounds."
+    },
+    {
+      "claimPath": "/condition/comparator",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "derivation": "DIRECT",
+      "ruleId": "PX01",
+      "notes": "Strict inequality (> 100,000,000 USD); equality resolves to NO."
+    },
+    {
+      "claimPath": "/condition/strike",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "derivation": "DIRECT",
+      "ruleId": "PX01"
+    },
+    {
+      "claimPath": "/sources/0/id",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 6 },
+      "derivation": "NORMALIZED",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/sources/0/name",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 6 },
+      "derivation": "NORMALIZED",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/sources/0/priority",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 6 },
+      "derivation": "DIRECT",
+      "ruleId": "PX06",
+      "notes": "Captures tier priority order only; per-date composition in PX07 remains unsupported."
+    },
+    {
+      "claimPath": "/sources/0/reference",
+      "documentId": "gemini-titan-trade-market-data",
+      "locator": { "heading": "Gemini Market and Trade Data" },
+      "derivation": "DIRECT",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/sources/1/id",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "derivation": "NORMALIZED",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/sources/1/name",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "derivation": "NORMALIZED",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/sources/1/priority",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "derivation": "DIRECT",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/sources/1/reference",
+      "documentId": "gemini-titan-trade-market-data",
+      "locator": { "heading": "Gemini Market and Trade Data" },
+      "derivation": "DIRECT",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/sources/2/id",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "derivation": "NORMALIZED",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/sources/2/name",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "derivation": "NORMALIZED",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/sources/2/priority",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "derivation": "DIRECT",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/sources/2/reference",
+      "documentId": "gemini-volume-spec",
+      "locator": { "heading": "Volume — Gemini Prediction Markets API" },
+      "derivation": "DIRECT",
+      "ruleId": "PX06"
+    },
+    {
+      "claimPath": "/payout/currency",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 8 },
+      "derivation": "DIRECT",
+      "ruleId": "PX02"
+    },
+    {
+      "claimPath": "/payout/yes",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 8 },
+      "derivation": "DIRECT",
+      "ruleId": "PX02"
+    },
+    {
+      "claimPath": "/payout/no",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 8 },
+      "derivation": "DIRECT",
+      "ruleId": "PX02",
+      "notes": "Ordinary payout only; excludes void/collateral-return dispositions recorded under unsupportedRules."
+    }
+  ],
+  "unsupportedRules": [
+    {
+      "id": "PX03",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 5 },
+      "summary": "All eligible Gemini Titan trades, fractional quantities, contract-specific multipliers, and cent-scale aggregate without premiums.",
+      "reason": "SERIES_AGGREGATION",
+      "claimImpact": "ClaimSpecV1 consumes a pre-aggregated scalar observation; it does not compute multi-contract or fractional notional sums."
+    },
+    {
+      "id": "PX04",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 6 },
+      "summary": "Exhaustive eligible-publication list and exclusions covering cumulative, UTC-day, partner, and multi-venue statistics.",
+      "reason": "OUT_OF_SCOPE_V1",
+      "claimImpact": "Source identifiers restrict declared publishers but cannot verify internal composition of an ingested scalar figure."
+    },
+    {
+      "id": "PX07",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "summary": "Per-trade-date fallback composition across primary Market Data, secondary Trade Data, and tertiary hourly categories.",
+      "reason": "SERIES_AGGREGATION",
+      "claimImpact": "V1 resolver selects a single whole-period source rather than composing primary/secondary/tertiary tiers trade-date by trade-date."
+    },
+    {
+      "id": "PX08",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 6 },
+      "summary": "Outcome-changing cross-source disagreement materialities and settlement disruption triggers.",
+      "reason": "GOVERNANCE_DISCRETION",
+      "claimImpact": "Materiality thresholds and disruption adjudication are external to V1 precedence/review policies."
+    },
+    {
+      "id": "PX09",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "summary": "17:00 ET second business day expiration cutoff where governing Exchange business-day calendar could not be verified from public appendices.",
+      "reason": "OUT_OF_SCOPE_V1",
+      "claimImpact": "Required /timing instants remain intentionally unbound in claim.draft.json."
+    },
+    {
+      "id": "PX11",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "summary": "Changed/absent report handling including reasonable and unequivocal partial-data determination standards.",
+      "reason": "QUALITATIVE_CONDITION",
+      "claimImpact": "Qualitative adequacy judgments exceed fixed V1 deterministic policy enums."
+    },
+    {
+      "id": "PX12",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 7 },
+      "summary": "Conditional void disposition with full collateral returned to counterparties.",
+      "reason": "MULTI_OUTCOME",
+      "claimImpact": "ClaimSpecV1 supports binary YES/NO payouts, PENDING, REVIEW_REQUIRED, and UNDEFINED; VOIDED/collateral-return does not exist."
+    },
+    {
+      "id": "PX13",
+      "documentId": "prophetx-filing-65632-exact",
+      "locator": { "section": "Appendix A", "page": 8 },
+      "summary": "Settlement by one business day following expiration, except review-dependent delays.",
+      "reason": "OUT_OF_SCOPE_V1",
+      "claimImpact": "A single fixed settlementAt instant in V1 cannot express a business-day settlement window or review-dependent lifecycle."
+    },
+    {
+      "id": "PX14",
+      "documentId": "prophetx-rulebook-v4",
+      "locator": { "section": "Rule 5.2", "page": 40 },
+      "summary": "Post-settlement reversal, amendment, resettlement, and discretionary last-traded-price allocation.",
+      "reason": "MANUAL_OVERRIDE",
+      "claimImpact": "Conditional post-settlement mutation under Rule 5.2 cannot be modeled by fixed determination-time V1 finality."
+    },
+    {
+      "id": "PX15",
+      "documentId": "prophetx-rulebook-v4",
+      "locator": { "section": "Rules 2.8-2.9, 4.6-4.7, 5.2(f), Chapter 12" },
+      "summary": "Concurrent emergency powers, contract term modification, and Exchange dispute procedures.",
+      "reason": "GOVERNANCE_DISCRETION",
+      "claimImpact": "External governance overrides exceed fixed ClaimSpecV1 semantics."
+    }
+  ]
+}

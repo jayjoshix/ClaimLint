@@ -1,8 +1,12 @@
 #!/usr/bin/env node
-import { open } from 'node:fs/promises';
+import { open, stat } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { checkClaim, PROPERTY_IDS, type CheckReport } from './check.js';
 import { runConformance, type ConformanceReport } from './conformance.js';
+import {
+  validateProvenanceManifest,
+  type ProvenanceValidationResult,
+} from './provenance.js';
 import {
   ENGINE_VERSION,
   EvidenceSetSchema,
@@ -24,11 +28,13 @@ Usage:
   claimlint check <claim-file> [--runs <n>] [--seed <n>]
     [--property <ID> --path <shrink-path>] [--format text|json]
   claimlint conformance [--case <id>] [--format text|json] [--json]
+  claimlint provenance verify <claim-file> <manifest-file> [--strict]
+    [--allow-draft] [--root <dir>] [--format text|json]
 
 Defaults: 1,000 runs per generated property; seed 18472941; text output.
 Timestamps require an explicit UTC offset. Inputs are limited to 8 MiB each.
 Exit codes: 0 defined execution/no counterexample/all conformance passed;
-            1 semantic findings or conformance mismatch;
+            1 semantic findings, provenance failure, or conformance mismatch;
             2 invalid input, configuration, or tool failure/inconclusive run.
 Passing checks are not a formal proof of settlement correctness.
 `;
@@ -251,6 +257,66 @@ function formatConformance(report: ConformanceReport): string {
   return lines.join('\n');
 }
 
+function formatProvenance(
+  report: ProvenanceValidationResult,
+  strict: boolean,
+): string {
+  const passed = strict ? report.strictValid : report.valid;
+  const lines = [
+    `ClaimLint provenance v${report.provenanceVersion} (engine ${ENGINE_VERSION})`,
+    `Mode: ${strict ? 'strict' : 'standard'}`,
+    `Claim status: ${report.claimStatus}`,
+    `Claim SHA-256: ${report.claimSpecDigest}`,
+    ...(report.manifestDigest
+      ? [`Manifest SHA-256: ${report.manifestDigest}`]
+      : []),
+    `Validation: ${passed ? 'PASS' : 'FAIL'}`,
+  ];
+  if (report.documentChecks.length > 0) {
+    lines.push('', 'Documents:');
+    for (const doc of report.documentChecks) {
+      const target = doc.localPath ?? doc.sourceUri ?? '';
+      lines.push(
+        `  ${doc.status.padEnd(16)} ${doc.id} (${doc.verificationMode})${target ? ` => ${display(target)}` : ''}`,
+      );
+      if (doc.message && doc.status === 'FAILED') {
+        lines.push(`    ${display(doc.message)}`);
+      }
+    }
+  }
+  if (report.coverage) {
+    const c = report.coverage;
+    lines.push(
+      '',
+      `Coverage: ${c.boundFields.length}/${c.totalEvaluatedFields} active fields bound (${c.unboundFields.length} unbound, ${c.notApplicableFields.length} not applicable)`,
+      `Derivations: DIRECT=${c.derivations.DIRECT}, NORMALIZED=${c.derivations.NORMALIZED}, DERIVED=${c.derivations.DERIVED}, POLICY_INTERPRETATION=${c.derivations.POLICY_INTERPRETATION}`,
+      `Unsupported source rules recorded: ${c.unsupportedRuleCount}`,
+    );
+    if (c.unboundFields.length > 0) {
+      lines.push('  Unbound fields:');
+      for (const field of c.unboundFields)
+        lines.push(`    - ${display(field)}`);
+    }
+  }
+  if (report.issues.length > 0) {
+    lines.push('', 'Issues:');
+    for (const issue of report.issues) {
+      lines.push(
+        `  ${issue.code} ${display(issue.path)}: ${display(issue.message)}`,
+      );
+    }
+  }
+  if (report.warnings.length > 0) {
+    lines.push('', 'Warnings:');
+    for (const warning of report.warnings) {
+      lines.push(
+        `  ${warning.code} ${display(warning.path)}: ${display(warning.message)}`,
+      );
+    }
+  }
+  return lines.join('\n');
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   let json =
@@ -273,6 +339,9 @@ async function main(): Promise<void> {
         seed: { type: 'string' },
         property: { type: 'string' },
         path: { type: 'string' },
+        strict: { type: 'boolean' },
+        'allow-draft': { type: 'boolean' },
+        root: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean' },
       },
@@ -316,6 +385,61 @@ async function main(): Promise<void> {
       throw new InputError(
         `--json is only supported by conformance; use --format json`,
       );
+    if (command === 'provenance') {
+      const subcommand = positionals[1];
+      const claimFile = positionals[2];
+      const manifestFile = positionals[3];
+      if (
+        subcommand !== 'verify' ||
+        !claimFile ||
+        !manifestFile ||
+        positionals.length !== 4
+      ) {
+        throw new InputError(
+          'Expected: claimlint provenance verify <claim-file> <manifest-file> [--strict] [--allow-draft] [--root <dir>] [--format text|json]',
+        );
+      }
+      const allowed = new Set(['format', 'strict', 'allow-draft', 'root']);
+      for (const key of Object.keys(values))
+        if (!allowed.has(key))
+          throw new InputError(
+            `--${key} is not supported by provenance verify`,
+          );
+      if (values.root !== undefined) {
+        let rootStat;
+        try {
+          rootStat = await stat(values.root);
+        } catch {
+          throw new InputError(
+            `--root directory does not exist: ${values.root}`,
+          );
+        }
+        if (!rootStat.isDirectory()) {
+          throw new InputError(`--root is not a directory: ${values.root}`);
+        }
+      }
+      const claimInput = await readJson(claimFile);
+      const manifestInput = await readJson(manifestFile);
+      const strict = Boolean(values.strict);
+      const report = validateProvenanceManifest(claimInput, manifestInput, {
+        allowDraft: Boolean(values['allow-draft']),
+        ...(values.root !== undefined ? { rootDir: values.root } : {}),
+      });
+      const passed = strict ? report.strictValid : report.valid;
+      const jsonOutput = {
+        engineVersion: ENGINE_VERSION,
+        strict,
+        passed,
+        ...report,
+      };
+      process.stdout.write(
+        json
+          ? `${JSON.stringify(jsonOutput)}\n`
+          : `${formatProvenance(report, strict)}\n`,
+      );
+      process.exitCode = passed ? 0 : 1;
+      return;
+    }
     if (
       !command ||
       !['validate', 'resolve', 'check'].includes(command) ||
@@ -323,7 +447,7 @@ async function main(): Promise<void> {
       positionals.length !== 2
     )
       throw new InputError(
-        'Expected validate, resolve, check, or conformance; use --help',
+        'Expected validate, resolve, check, conformance, or provenance verify; use --help',
       );
     const allowed =
       command === 'resolve'

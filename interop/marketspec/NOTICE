@@ -1,0 +1,24 @@
+ClaimLint MarketSpec Interoperability Corpus Notice
+===================================================
+
+This directory is repository-side only and is excluded from the published npm
+package tarball (`package.json` `files`).
+
+The files `corpus/supported.json` and `corpus/rejected.json` contain selected
+contract and evidence test vectors adapted from:
+
+  MarketSpec (https://github.com/sangtrx/marketspec)
+  Pinned Commit: 40c82f85b6a461f6b9f9c6478ce207921bd666d3
+  Source File: src/marketspec/conformance/v0.1/golden.json
+  Copyright 2026 Sang
+  Licensed under the Apache License, Version 2.0 (see `../../LICENSE`)
+
+Modification Notice (Apache License 2.0, Section 4(b)):
+- Selected upstream golden cases (`strict-equality`, `inclusive-equality`,
+  `missing-evidence`, `stale-window`, `revisions-out-of-order`,
+  `conflicting-evidence`, `decimal-scale`, `dst-boundaries`, `invalid-window`,
+  and `unsupported-version`) were converted into ClaimLint interop corpus
+  entries with ClaimLint-specific expected outcomes and rejection codes,
+  alongside newly authored ClaimLint interop cases.
+- No MarketSpec Python code or runtime dependency is bundled or executed by
+  ClaimLint CI.

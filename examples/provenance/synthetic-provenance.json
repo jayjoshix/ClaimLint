@@ -1,0 +1,371 @@
+{
+  "provenanceVersion": "1.0",
+  "claimId": "meridian-freight-q4-2026",
+  "claimSpecDigest": "ee7d8a47e41198efa45ca258ad64a6b38880b7656eeb2b6c264f33fd2462bf1d",
+  "notes": "Offline content-verified provenance manifest demonstrating full field coverage across DIRECT, NORMALIZED, DERIVED, and POLICY_INTERPRETATION bindings plus an explicitly unmodeled Rule 6.1 clearing suspension.",
+  "documents": [
+    {
+      "id": "meridian-rulebook",
+      "title": "Synthetic Freight Revenue Contract Specification (Meridian Q4 2026)",
+      "publisher": "ClaimLint contributors (synthetic demonstration)",
+      "documentType": "synthetic-source",
+      "verificationMode": "content-verified",
+      "localPath": "examples/provenance/synthetic-rulebook.md",
+      "contentDigest": "91f1e6646367f801c19d94dbb6a6e494ba8b4297f12aa57d12d26c67a3f0b352",
+      "version": "1.0"
+    }
+  ],
+  "bindings": [
+    {
+      "claimPath": "/schemaVersion",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Header", "lineStart": 1, "lineEnd": 3 },
+      "derivation": "NORMALIZED",
+      "notes": "Targets ClaimLint ClaimSpecV1 schema version 1.0."
+    },
+    {
+      "claimPath": "/id",
+      "documentId": "meridian-rulebook",
+      "locator": {
+        "section": "Section 1",
+        "heading": "Contract Identity and Reference Metric",
+        "lineStart": 7,
+        "lineEnd": 7
+      },
+      "derivation": "DIRECT",
+      "excerpt": "meridian-freight-q4-2026"
+    },
+    {
+      "claimPath": "/title",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 8, "lineEnd": 8 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/description",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 9, "lineEnd": 9 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/entityId",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 10, "lineEnd": 10 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/entityName",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 10, "lineEnd": 10 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/metricId",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 11, "lineEnd": 11 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/metricName",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 11, "lineEnd": 11 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/metricDefinition",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 12, "lineEnd": 12 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/definitionId",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 11, "lineEnd": 11 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/unit",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 13, "lineEnd": 13 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/reportingPeriod/id",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 14, "lineEnd": 14 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/reportingPeriod/start",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 14, "lineEnd": 14 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/reportingPeriod/end",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 14, "lineEnd": 14 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/reference/reportingPeriod/calendar",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 1", "lineStart": 14, "lineEnd": 14 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/condition/comparator",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 2", "lineStart": 18, "lineEnd": 18 },
+      "derivation": "NORMALIZED",
+      "notes": "Normalized from 'at least $450.5 million (>= 450.5)' to comparator '>='."
+    },
+    {
+      "claimPath": "/condition/strike",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 2", "lineStart": 18, "lineEnd": 18 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/0/id",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 24, "lineEnd": 24 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/0/name",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 24, "lineEnd": 24 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/0/priority",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 24, "lineEnd": 24 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/0/reference",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 24, "lineEnd": 24 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/1/id",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 25, "lineEnd": 25 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/1/name",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 25, "lineEnd": 25 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/1/priority",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 25, "lineEnd": 25 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/1/reference",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 25, "lineEnd": 25 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/2/id",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 26, "lineEnd": 26 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/2/name",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 26, "lineEnd": 26 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/2/priority",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 26, "lineEnd": 26 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/sources/2/replaces",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 26, "lineEnd": 26 },
+      "derivation": "NORMALIZED",
+      "notes": "Explicit authorization to replace issuer-release upon unavailable primary feed."
+    },
+    {
+      "claimPath": "/sources/2/reference",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 3", "lineStart": 26, "lineEnd": 26 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/timing/observationStart",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 4", "lineStart": 30, "lineEnd": 30 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/timing/observationEnd",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 4", "lineStart": 31, "lineEnd": 31 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/timing/publicationDeadline",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 4", "lineStart": 32, "lineEnd": 32 },
+      "derivation": "DERIVED",
+      "notes": "Derived as 2027-02-01T00:00:00Z from closing midnight immediately following January 31 UTC."
+    },
+    {
+      "claimPath": "/timing/determinationAt",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 4", "lineStart": 32, "lineEnd": 33 },
+      "derivation": "POLICY_INTERPRETATION",
+      "interpretationNote": "Rulebook specifies calendar date 2027-02-05 UTC boundary per UTC normalization clause on line 33."
+    },
+    {
+      "claimPath": "/timing/settlementAt",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 4", "lineStart": 32, "lineEnd": 33 },
+      "derivation": "POLICY_INTERPRETATION",
+      "interpretationNote": "Rulebook specifies calendar date 2027-02-07 UTC boundary per UTC normalization clause on line 33."
+    },
+    {
+      "claimPath": "/policies/missingData",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 37, "lineEnd": 37 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/latePublication",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 38, "lineEnd": 38 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/sourceConflict",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 39, "lineEnd": 39 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/corrections",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 40, "lineEnd": 40 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/sourceReplacement",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 39, "lineEnd": 39 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/metricDiscontinuation",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 37, "lineEnd": 37 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/definitionDrift",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 37, "lineEnd": 37 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/calendarChange",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 37, "lineEnd": 37 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/corporateAction",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 37, "lineEnd": 37 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/provisional",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 37, "lineEnd": 37 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/units",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 41, "lineEnd": 41 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/rounding/decimalPlaces",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 41, "lineEnd": 41 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/rounding/mode",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 41, "lineEnd": 41 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/dispute/processId",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 42, "lineEnd": 42 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/dispute/description",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 42, "lineEnd": 42 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/policies/dispute/reference",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 5", "lineStart": 42, "lineEnd": 42 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/payout/currency",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 2", "lineStart": 19, "lineEnd": 19 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/payout/yes",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 2", "lineStart": 20, "lineEnd": 20 },
+      "derivation": "DIRECT"
+    },
+    {
+      "claimPath": "/payout/no",
+      "documentId": "meridian-rulebook",
+      "locator": { "section": "Section 2", "lineStart": 20, "lineEnd": 20 },
+      "derivation": "DIRECT"
+    }
+  ],
+  "unsupportedRules": [
+    {
+      "id": "SYN-UNSUP-01",
+      "documentId": "meridian-rulebook",
+      "locator": {
+        "section": "Section 6",
+        "heading": "Out-of-Scope Clearing Suspension Provision",
+        "lineStart": 46,
+        "lineEnd": 46
+      },
+      "summary": "Rule 6.1 market-wide USD clearing moratorium permits indefinite suspension of cash delivery.",
+      "reason": "OUT_OF_SCOPE_V1",
+      "claimImpact": "V1 supports PENDING only prior to settlementAt; post-settlement clearing moratoria must remain out-of-scope."
+    }
+  ]
+}

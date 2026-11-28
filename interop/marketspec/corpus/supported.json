@@ -1,0 +1,430 @@
+{
+  "corpusVersion": "1.0",
+  "upstreamRepository": "https://github.com/sangtrx/marketspec",
+  "upstreamRevision": "40c82f85b6a461f6b9f9c6478ce207921bd666d3",
+  "cases": [
+    {
+      "id": "golden-strict-equality",
+      "source": "marketspec-v0.1-golden:strict-equality",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "golden",
+        "event_id": "strict-equality",
+        "predicate": { "operator": "above", "threshold": "100.00" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "official-feed", "field": "value" },
+        "aggregation": "last",
+        "sampling": "all",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-09-19T12:00:00Z",
+          "value": "100.000",
+          "final": true,
+          "revision": 1
+        }
+      ],
+      "expectedMarketSpec": {
+        "contract_hash": "addf0f042625d8078349f94eda9e90c3cc329354bac256daf69b191dc9204eed",
+        "evidence_hash": "ce892f19bc276aec6cbe6da56d209ff6a6f29ab8086fe8e59b1e76351f6b287f",
+        "status": "no",
+        "reason": "threshold_tie"
+      },
+      "expectedClaimLintStatus": "NO"
+    },
+    {
+      "id": "golden-inclusive-equality",
+      "source": "marketspec-v0.1-golden:inclusive-equality",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "golden",
+        "event_id": "inclusive-equality",
+        "predicate": { "operator": "above", "threshold": "100.00" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "official-feed", "field": "value" },
+        "aggregation": "last",
+        "sampling": "all",
+        "revision_policy": "final_only",
+        "tie_behavior": "yes",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-09-19T12:00:00Z",
+          "value": "100.0",
+          "final": true,
+          "revision": 1
+        }
+      ],
+      "expectedMarketSpec": {
+        "contract_hash": "4c18b97636e5b15e26fc18764ed59656b29f97cc49a49a299182eddbf9ee7e61",
+        "evidence_hash": "ce892f19bc276aec6cbe6da56d209ff6a6f29ab8086fe8e59b1e76351f6b287f",
+        "status": "yes",
+        "reason": "threshold_tie"
+      },
+      "expectedClaimLintStatus": "YES"
+    },
+    {
+      "id": "golden-missing-evidence",
+      "source": "marketspec-v0.1-golden:missing-evidence",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "golden",
+        "event_id": "missing",
+        "predicate": { "operator": "above", "threshold": "100.00" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "official-feed", "field": "value" },
+        "aggregation": "last",
+        "sampling": "all",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      },
+      "evidence": [],
+      "expectedMarketSpec": {
+        "contract_hash": "2700ddcc2d36b48ab157b45e972a6b69b61dee8fe3d88b00bba9fc86a9ac7a2d",
+        "evidence_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "unknown",
+        "reason": "insufficient_evidence"
+      },
+      "expectedClaimLintStatus": "UNDEFINED"
+    },
+    {
+      "id": "golden-stale-window",
+      "source": "marketspec-v0.1-golden:stale-window",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "golden",
+        "event_id": "stale-window",
+        "predicate": { "operator": "above", "threshold": "100.00" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "official-feed", "field": "value" },
+        "aggregation": "last",
+        "sampling": "all",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-09-18T23:59:59Z",
+          "value": "1000",
+          "final": true,
+          "revision": 1
+        }
+      ],
+      "expectedMarketSpec": {
+        "contract_hash": "ea45be5cc70d6849648c8e6a57c5c0f8686864fa5057494f9fd6f60ee206bd2e",
+        "evidence_hash": "f4807302f90b8c96195be7b20f4cb66445651155cea933bfe6b8de5c303286f8",
+        "status": "unknown",
+        "reason": "insufficient_evidence"
+      },
+      "expectedClaimLintStatus": "UNDEFINED"
+    },
+    {
+      "id": "golden-revisions-out-of-order",
+      "source": "marketspec-v0.1-golden:revisions-out-of-order",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "golden",
+        "event_id": "revisions",
+        "predicate": { "operator": "above", "threshold": "100.00" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "official-feed", "field": "value" },
+        "aggregation": "last",
+        "sampling": "all",
+        "revision_policy": "latest",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-09-19T12:00:00Z",
+          "value": "101",
+          "final": true,
+          "revision": 2
+        },
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-09-19T12:00:00Z",
+          "value": "99",
+          "final": false,
+          "revision": 1
+        },
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-09-19T12:00:00Z",
+          "value": "101",
+          "final": true,
+          "revision": 2
+        }
+      ],
+      "expectedMarketSpec": {
+        "contract_hash": "f20fb5a709b6ba53d1d113137a3e4ccb91f4ee4f6c9f10ce9254447fe512b6f9",
+        "evidence_hash": "ffbad26c464e3e4af52bcaa6abf99a7c3ef028518afa23f6f5fc3a43c1abe473",
+        "status": "yes",
+        "reason": "predicate_evaluated"
+      },
+      "expectedClaimLintStatus": "YES"
+    },
+    {
+      "id": "golden-conflicting-evidence",
+      "source": "marketspec-v0.1-golden:conflicting-evidence",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "golden",
+        "event_id": "conflict",
+        "predicate": { "operator": "above", "threshold": "100.00" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "official-feed", "field": "value" },
+        "aggregation": "last",
+        "sampling": "all",
+        "revision_policy": "latest",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-09-19T12:00:00Z",
+          "value": "101",
+          "final": true,
+          "revision": 2
+        },
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-09-19T12:00:00Z",
+          "value": "102",
+          "final": true,
+          "revision": 2
+        }
+      ],
+      "expectedMarketSpec": {
+        "contract_hash": "d4f2ba496e2fc8b1d50e76c928ebd8bac69299594b93d58e588952b73a1ef83c",
+        "evidence_hash": "e685d4ee781c1200d04d0427bc20b2bb80af0f205eb12a9d5f3dec79ac9b6140",
+        "status": "invalid",
+        "reason": "conflicting_evidence"
+      },
+      "expectedClaimLintStatus": "UNDEFINED"
+    },
+    {
+      "id": "golden-decimal-scale",
+      "source": "marketspec-v0.1-golden:decimal-scale",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "golden",
+        "event_id": "decimal-scale",
+        "predicate": { "operator": "above", "threshold": "100.0000" },
+        "window": {
+          "start": "2026-09-19T00:00:00Z",
+          "end": "2026-09-20T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "official-feed", "field": "value" },
+        "aggregation": "last",
+        "sampling": "all",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "official-feed",
+          "field": "value",
+          "observed_at": "2026-09-19T12:00:00Z",
+          "value": "100.5000",
+          "final": true,
+          "revision": 1
+        }
+      ],
+      "expectedMarketSpec": {
+        "contract_hash": "c6a78f6998831dfb344fb894466ea7fbd8b0822e76266974dcf441689b5c0566",
+        "evidence_hash": "8350c647f5a944cc14d73801bba324425826123b3bfb9562b725a57624c88b7b",
+        "status": "yes",
+        "reason": "predicate_evaluated"
+      },
+      "expectedClaimLintStatus": "YES"
+    },
+    {
+      "id": "below-strict-tie",
+      "source": "synthetic-interop",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "cpi-2026",
+        "event_id": "headline-below-3",
+        "predicate": { "operator": "below", "threshold": "3.00" },
+        "window": {
+          "start": "2026-10-01T00:00:00-04:00",
+          "end": "2026-11-01T00:00:00-04:00",
+          "timezone": "America/New_York"
+        },
+        "source": { "id": "bls-release", "field": "cpi_yoy" },
+        "aggregation": "last",
+        "sampling": "latest",
+        "revision_policy": "final_only",
+        "tie_behavior": "no",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "bls-release",
+          "field": "cpi_yoy",
+          "observed_at": "2026-10-15T12:30:00Z",
+          "value": "3.0",
+          "final": true,
+          "revision": 1
+        },
+        {
+          "source_id": "bls-release",
+          "field": "cpi_yoy",
+          "observed_at": "2026-11-02T00:00:00Z",
+          "value": "2.4",
+          "final": true,
+          "revision": 1
+        }
+      ],
+      "expectedMarketSpec": {
+        "status": "no",
+        "reason": "threshold_tie"
+      },
+      "expectedClaimLintStatus": "NO"
+    },
+    {
+      "id": "below-inclusive-tie-final-ignores-provisional",
+      "source": "synthetic-interop",
+      "contract": {
+        "schema_version": "0.1",
+        "market_id": "rates-2026",
+        "event_id": "upper-bound-lte",
+        "predicate": { "operator": "below", "threshold": "4.25" },
+        "window": {
+          "start": "2026-09-01T00:00:00Z",
+          "end": "2026-09-30T00:00:00Z",
+          "timezone": "UTC"
+        },
+        "source": { "id": "fed-h15", "field": "target_upper" },
+        "aggregation": "last",
+        "sampling": "latest",
+        "revision_policy": "final_only",
+        "tie_behavior": "yes",
+        "fallback": "unknown",
+        "outcomes": {
+          "yes": "YES",
+          "no": "NO",
+          "unknown": "UNKNOWN",
+          "invalid": "INVALID"
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "fed-h15",
+          "field": "target_upper",
+          "observed_at": "2026-09-18T18:00:00Z",
+          "value": "4.250",
+          "final": true,
+          "revision": 1
+        },
+        {
+          "source_id": "fed-h15",
+          "field": "target_upper",
+          "observed_at": "2026-09-18T18:00:00Z",
+          "value": "5.00",
+          "final": false,
+          "revision": 2
+        }
+      ],
+      "expectedMarketSpec": {
+        "status": "yes",
+        "reason": "threshold_tie"
+      },
+      "expectedClaimLintStatus": "YES"
+    }
+  ]
+}

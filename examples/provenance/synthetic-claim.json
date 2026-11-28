@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1.0",
+  "id": "meridian-freight-q4-2026",
+  "title": "Meridian Q4 2026 Freight Net Revenue >= $450.5m",
+  "description": "Synthetic Q4 freight revenue threshold contract binding every semantic field to this local rulebook while leaving Rule 6.1 clearing suspension explicitly outside ClaimSpecV1.",
+  "reference": {
+    "entityId": "meridian-logistics",
+    "entityName": "Meridian Logistics Corp. (fictional)",
+    "metricId": "freight-net-revenue",
+    "metricName": "Freight Net Revenue",
+    "metricDefinition": "Consolidated external freight transportation net revenue for Q4 2026 under Meridian fictional accounting policy v2, excluding fuel surcharges.",
+    "definitionId": "freight-net-revenue-v2",
+    "unit": "USD_million",
+    "reportingPeriod": {
+      "id": "FY2026-Q4",
+      "start": "2026-10-01T00:00:00Z",
+      "end": "2027-01-01T00:00:00Z",
+      "calendar": "meridian-fiscal-2026"
+    }
+  },
+  "condition": {
+    "comparator": ">=",
+    "strike": "450.5"
+  },
+  "sources": [
+    {
+      "id": "issuer-release",
+      "name": "Meridian quarterly earnings release",
+      "priority": 1,
+      "reference": "https://example.invalid/meridian/q4-2026-release"
+    },
+    {
+      "id": "filing-registry",
+      "name": "Public financial filing registry",
+      "priority": 2,
+      "reference": "https://example.invalid/meridian/q4-2026-filing"
+    },
+    {
+      "id": "backup-feed",
+      "name": "Designated contingency wire feed",
+      "priority": 3,
+      "replaces": "issuer-release",
+      "reference": "https://example.invalid/meridian/backup-feed"
+    }
+  ],
+  "timing": {
+    "observationStart": "2026-10-01T00:00:00Z",
+    "observationEnd": "2027-01-01T00:00:00Z",
+    "publicationDeadline": "2027-02-01T00:00:00Z",
+    "determinationAt": "2027-02-05T00:00:00Z",
+    "settlementAt": "2027-02-07T00:00:00Z"
+  },
+  "policies": {
+    "missingData": "review",
+    "latePublication": "acceptUntilDetermination",
+    "sourceConflict": "precedence",
+    "corrections": "freezeAtDetermination",
+    "sourceReplacement": "fallback",
+    "metricDiscontinuation": "review",
+    "definitionDrift": "review",
+    "calendarChange": "review",
+    "corporateAction": "review",
+    "provisional": "finalOnly",
+    "units": "convertUSD",
+    "rounding": {
+      "decimalPlaces": 2,
+      "mode": "halfEven"
+    },
+    "dispute": {
+      "processId": "meridian-arb-panel-v1",
+      "description": "Two independent officers inspect the frozen evidence set and issue a written settlement memorandum.",
+      "reference": "https://example.invalid/meridian/review-panel-v1"
+    }
+  },
+  "payout": {
+    "currency": "USD",
+    "yes": "1",
+    "no": "0"
+  }
+}
