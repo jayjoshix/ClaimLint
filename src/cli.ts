@@ -42,10 +42,11 @@ Usage:
   claimlint impact replay <witness-file> <old-claim> <new-claim>
     [--format text|json]
 
-Defaults: 1,000 runs per generated property; seed 18472941; text output.
+Defaults: 1,000 runs per check property (seed 18472941); 400 snapshot + 80 stateful
+          runs per impact comparison (seed 20261128); text output.
 Timestamps require an explicit UTC offset. Inputs are limited to 8 MiB each.
-Exit codes: 0 defined execution/no counterexample/all conformance passed/replay confirmed/no semantic change;
-            1 semantic findings, provenance failure, impact difference found, or replay mismatch;
+Exit codes: 0 defined execution, no counterexample, conformance pass, replay confirmed, or no semantic change;
+            1 semantic finding, provenance failure, replay mismatch, or impact semantic difference found (expected result, not a process error);
             2 invalid input, configuration, unsupported comparison, or tool failure.
 Passing checks are not a formal proof of settlement correctness or equivalence.
 `;

@@ -1,264 +1,264 @@
 # ClaimLint
 
-**Fuzzing and invariant testing for financial-claim settlement semantics.**
+[![CI](https://github.com/jayjoshix/ClaimLint/actions/workflows/ci.yml/badge.svg)](https://github.com/jayjoshix/ClaimLint/actions/workflows/ci.yml)
+![Node 24-26](https://img.shields.io/badge/node-24--26-339933)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-ClaimLint represents externally resolved binary numeric claims as typed terms,
-executes them against adversarial evidence states, and searches for undefined or
-inconsistent resolution. It tests whether supplied rules determine what happens;
-it does not predict the outcome.
+**Adversarial verification for financial settlement semantics.**
 
-**Research result:** no fully supported real contract was found among 24 screened
-contracts. Many had a simple numeric core, but incorporated governance and
-exceptional-settlement rules exceeded v1. That is a boundary of this model, not a
-finding that those contracts are flawed.
+ClaimLint stress-tests externally resolved binary financial claims against adversarial evidence, source failures, revisions, timing boundaries, and policy gaps. JSON schemas check whether fields have valid types; ClaimLint executes the rules to find edge histories that break determinism, finality, or completeness, and lets you compare two settlement-rule versions side by side.
 
-## Why
+---
 
-What would fuzzing a financial claim look like? A specification can name a metric,
-source and strike yet leave settlement undefined when a publication is missing,
-corrected or disputed. JSON validation accepts the shape; adversarial execution
-produces the mature evidence state, resolver result and missing rule.
+## Hero example: catching a semantic rule regression
 
-## 30-second demo
+Suppose an amended settlement spec makes two changes ([v1](examples/impact/claim-v1.json) -> [v2](examples/impact/claim-v2.json)):
 
-Requires **Node.js 24** and **pnpm 10.30.3**. From a clone:
+- **OLD RULE:** corrections accepted until settlement (`latestUntilSettlement`), rounding `halfUp`
+- **NEW RULE:** corrections freeze at determination (`freezeAtDetermination`), rounding `halfEven`
+
+Run **ClaimLint Impact** against both files:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm build
+corepack pnpm claimlint impact examples/impact/claim-v1.json examples/impact/claim-v2.json
 ```
 
-The two synthetic specifications describe fictional Northstar cloud sales above
-USD 31 billion. Start with the schema-valid, incomplete version:
-
-```sh
-pnpm claimlint check examples/broken-demo.json
-```
-
-Actual output, abbreviated:
+Actual CLI output, abbreviated (exit code `1` signals `DIFFERENCE_FOUND`, not a process error):
 
 ```text
-Counterexample: missing-publication
-  Evaluation as-of: 2027-02-04T00:00:00Z
-  Supplied evidence: 0 observations; 0 world events
-  Resolver: UNDEFINED (MISSING_DATA_POLICY_MISSING)
+SEMANTIC DIFFERENCE FOUND
+Primary impact: TERMINALITY_CHANGE
 
-  ERROR CL004 missing-publication: UNDEFINED [missing-publication]
-VERDICT: COUNTEREXAMPLE FOUND
+Old result: NO (terminal=true, payout=0 USD, CONDITION_EVALUATED)
+New result: REVIEW_REQUIRED (terminal=false, reviewProcessId=meridian-panel-v1, MISSING_DATA_REVIEW)
+
+Distinguishing history (1-minimal-under-configured-shrink-passes):
+  1. primary-feed publishes 99 available at 2027-05-10T00:00:01Z
+
+Relevant for this witness:   /policies/corrections ("latestUntilSettlement" -> "freezeAtDetermination")
+Irrelevant for this witness: /policies/rounding
 ```
 
-Exit **1** is expected. Now run the explicit-policy version:
+Same shared evidence, different settlement rules, different result. ClaimLint synthesizes a single report arriving 1 second after `determinationAt` (`2027-05-10T00:00:00Z`)—turning a terminal **`NO`** payout into a non-terminal **`REVIEW_REQUIRED`**—and isolates `/policies/corrections` from the unrelated `/policies/rounding` edit.
+
+---
+
+## Why ClaimLint exists
+
+Ordinary unit and fixture tests verify cases you already thought to write:
+
+- **Fixture tests ask:** _does this known input produce the expected result?_
+- **`claimlint check` asks:** _what adversarial evidence state did these rules omit or resolve inconsistently?_
+- **`claimlint impact` asks:** _what small shared evidence history makes two rule versions behave differently?_
+
+ClaimLint combines typed settlement-rule verification, independent cross-language execution, source provenance bindings, and distinguishing-witness synthesis in one offline tool.
+
+---
+
+## What ClaimLint tests
+
+| Real failure mode                            | Settlement dimension            | Example question tested                                                     |
+| -------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------- |
+| Source A and source B disagree               | **Source authority**            | Does `sourceConflict` enforce integer priority rather than array order?     |
+| Source revises its value after determination | **Revision & finality**         | Can a restatement overwrite an already-frozen terminal result?              |
+| Data is published on time but retrieved late | **Publication vs availability** | Are both `publishedAt` and `availableAt` checked against explicit cutoffs?  |
+| Primary source drops offline                 | **Replacement & fallback**      | Does backup authority activate only on declared predecessor outages?        |
+| Observation lands directly on the strike     | **Exact boundaries**            | Does `>` vs `>=` or `halfUp` vs `halfEven` handle exact base-10 arithmetic? |
+| No eligible evidence arrives by maturity     | **Policy completeness**         | Does omitted exception handling yield `UNDEFINED` instead of silent `NO`?   |
+| Two rule versions look similar on paper      | **Semantic rule changes**       | Does a deadline, calendar, unit, or policy edit alter settlement behavior?  |
+
+Every evaluation produces one of six explicit resolution states:
+
+| Status            | Meaning                                                              |
+| ----------------- | -------------------------------------------------------------------- |
+| `YES` / `NO`      | Terminal financial determination carrying an exact bounded payout.   |
+| `PENDING`         | Explicit evaluation clock is earlier than settlement eligibility.    |
+| `REVIEW_REQUIRED` | Contract explicitly routes this state to a named review process.     |
+| `UNDEFINED`       | Mature state has no governing rule, or supplied evidence is invalid. |
+| `INVALID_SPEC`    | Structural or cross-field contract validation rejects the spec.      |
+
+---
+
+## Quick start
+
+Requires **Node.js 24–26** (`>=24.0.0 <27`) and **pnpm 10.30.3** (`corepack enable`).
 
 ```sh
-pnpm claimlint check examples/hardened-demo.json
+git clone https://github.com/jayjoshix/ClaimLint.git
+cd ClaimLint
+corepack pnpm install --frozen-lockfile
+corepack pnpm run build
 ```
+
+Run the three core workflows:
+
+```sh
+# 1. Resolve one claim cleanly at an explicit timestamp (NO; converts USD_million -> USD_billion and rounds)
+corepack pnpm --silent claimlint resolve examples/hardened-demo.json --evidence examples/evidence/exact-strike.json --as-of 2027-02-04T00:00:00Z
+
+# 2. Fuzz a schema-valid spec for missing exception policies (exits 1 on UNDEFINED gaps; compare examples/hardened-demo.json)
+corepack pnpm claimlint check examples/broken-demo.json
+
+# 3. Compare two rule versions with source-rule provenance attribution (exits 1 on DIFFERENCE_FOUND)
+corepack pnpm claimlint impact examples/impact/claim-v1.json examples/impact/claim-v2.json --old-provenance examples/impact/provenance-v1.json --new-provenance examples/impact/provenance-v2.json --root .
+```
+
+See [examples/README.md](examples/README.md) for what each fixture demonstrates. CLI usage details, exit codes, and `claimlint impact replay` are documented in [`docs/impact-analysis.md`](docs/impact-analysis.md).
+
+---
+
+## Verification architecture
+
+ClaimLint separates contractual rules (`ClaimSpecV1`), evidence/world events (`EvidenceSet`), and explicit evaluation clocks (`EvaluationContext`) inside a pure resolver with no I/O or ambient clock access:
 
 ```text
-  DEFINED_REVIEW missing-publication => REVIEW_REQUIRED
-
-Generated property cases: 12000 executed across 12 properties
-Runs requested per property: 1000
-Seed: 18472941
-
-VERDICT: NO COUNTEREXAMPLE FOUND
+ClaimSpecV1
+   ↓
+Deterministic TypeScript resolver
+   ↓
+Versioned V1 conformance corpus (schemas/v1 & conformance/v1)
+   ↓
+Property & stateful adversarial testing
+   ↓
+Semantic mutation testing
+   ↓
+Independent Python 3.12 reference implementation
+   ↓
+Cross-language differential verification
+   ↓
+Provenance bindings (ProvenanceManifestV1)
+   ↓
+ClaimLint Impact (witness synthesis, shrinking & replay)
 ```
 
-Exit **0**; both runs exercise the **27 named scenarios**. Review is a defined,
-nonterminal route, not a completed settlement. The hardened example also chooses
-half-even rounding: `31.04` billion becomes `31.0`, changing that boundary outcome
-from YES to NO. Hardening makes contractual choices explicit; it does not preserve
-every earlier payout. Passing this bounded search is **not a formal proof**.
+- **ClaimSpecV1 & resolver:** Strict JSON schemas, exact base-10 bigint arithmetic, and explicit-offset Temporal instants execute deterministically ([architecture diagram](docs/assets/architecture.svg), [`docs/architecture.md`](docs/architecture.md)).
+- **Conformance corpus:** Public Draft 2020-12 schemas and canonical SHA-256 vectors verify exact V1 outcomes across implementations ([`docs/conformance.md`](docs/conformance.md)).
+- **Property & stateful testing:** Named failure scenarios, 12 single-state properties (`fast-check`), and stateful command sequences exercise cutoffs, outages, and finality ([`docs/adversarial-testing.md`](docs/adversarial-testing.md)).
+- **Semantic mutation testing:** Curated V1 source mutants verify that the test suite fails when critical settlement checks break ([`mutation/v1/`](mutation/v1/manifest.json)).
+- **Python reference & differential check:** A zero-dependency Python 3.12 implementation executes the same V1 specification and cross-checks TypeScript on snapshots and lifecycles ([`docs/reference-implementation.md`](docs/reference-implementation.md)).
+- **Provenance & Impact:** Standalone manifests map modeled fields to rulebooks with SHA-256 verification, and Impact synthesizes, shrinks, replays, and confirms rule-version witnesses ([`docs/impact-analysis.md`](docs/impact-analysis.md)).
 
-## How it works
+---
 
-```ts
-resolve(claimSpec, evidenceSet, evaluationContext): ResolutionResult
-```
+## Verification snapshot
 
-`ClaimSpecV1` contains terms and authority. `EvidenceSet` contains observations,
-revision links and world events. `EvaluationContext` supplies time. A pure resolver
-returns a decision, stable reason codes, evidence IDs and a typed audit trace.
-The checker constructs worlds, executes that resolver, checks invariants and
-retains shrunk counterexamples.
+Counts verified on the frozen `0.1.1` baseline (`204c405`, seed `20261128` / `20261127`):
 
-![ClaimSpec, evidence and explicit time enter a deterministic resolver; scenarios and seeded properties inspect its decisions and traces. Governance branches remain outside the executable model.](docs/assets/architecture.svg)
+| Layer                               | Verified result                                            |
+| ----------------------------------- | ---------------------------------------------------------- |
+| TypeScript test suite (`pnpm test`) | **174 / 174 passed** (including **13 / 13** Impact tests)  |
+| V1 conformance corpus               | **29 / 29 passed** in both TypeScript and Python           |
+| Python reference suite              | **39 / 39 passed**                                         |
+| Stateful lifecycle fuzzing          | **400 runs**, **17 / 17** categories covered               |
+| V1 semantic mutation suite          | **35 / 35 killed** (`0` survived, `100%`)                  |
+| Cross-language differential fuzz    | **0 mismatches** (`2,000` CI snapshots, `396` checkpoints) |
+| Differential mutation verification  | **35 / 35 killed** (`0` survived, targeted & generated)    |
+| Impact Python reference pairs       | **8 / 8 confirmed** (`7` witnesses, `1` no-diff)           |
+| Impact-specific mutation suite      | **6 / 6 killed** (`0` survived)                            |
 
-### What it checks
+Deep differential verification (`corepack pnpm exec tsx adversarial/differential.ts --deep`) expands this to `25,000` snapshots and `800` stateful lifecycles (`1,855` unique checkpoints verified with `0` mismatches under seed `20261128`).
 
-- **Static validity:** timing order, source identity/priority, bounded payouts,
-  review-process declarations and replacement cycles.
-- **Adversarial execution:** missing/late publication, source disagreement,
-  revisions, exact boundaries, units, provisional data, outages, period/definition
-  changes, duplicates and future evidence.
-- **Properties:** determinism, order/duplicate invariance, temporal integrity,
-  source precedence, boundary arithmetic, totality, payout bounds and finality
-  under the declared cutoff/history assumptions.
+---
 
-There are **12 generated property checks**. Their independence and blind spots
-are documented in the [adversarial review](docs/adversarial-review.md); a property
-name is not a theorem or a claim of exhaustive coverage.
+## Provenance and interoperability
 
-### Resolution states
+### Source-rule provenance
 
-| Status            | Meaning                                                             |
-| ----------------- | ------------------------------------------------------------------- |
-| `YES` / `NO`      | Terminal financial determination with an exact bounded payout.      |
-| `PENDING`         | The explicit clock has not reached settlement eligibility.          |
-| `REVIEW_REQUIRED` | A policy routes to a named external process; no payout.             |
-| `UNDEFINED`       | An exercised state has no applicable rule, or evidence is unusable. |
-| `INVALID_SPEC`    | Schema/domain constraints prevent interpretation.                   |
-
-## Real-world research
-
-The project attempted real normalization after an adversarial implementation
-review, then broadened the search to test whether the observed limits were
-incidental. The results remain public, including unsuccessful attempts.
-
-| Study                                                                                | Result                                                                                                                                                                                               |
-| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Kalshi / Zoom customer KPI](examples/real/zoom-fy2027-customers-100k.provenance.md) | A simple count threshold led to first-report, conditional-authority, dynamic-expiry and fair-price branches. The incomplete draft remains `INVALID_SPEC`.                                            |
-| [ProphetX / Gemini volume](examples/real/prophetx-gemini-nov2026-100m/provenance.md) | A synthetic witness gives **USD 110m** with documented per-date fallback, versus **USD 60m** under incorrect whole-source normalization. Void/collateral return and Rule 5.2 actions also exceed v1. |
-| [24-contract survey](docs/real-fixture-candidate-survey.md)                          | Six venues screened; seven bound contracts deeply reviewed plus a CME CPI family falsification attempt. No fully supported candidate in the screened set.                                            |
-
-The sample is purposeful, not statistically representative; several contracts
-share rulebooks, and some historical governing-version chains remain incomplete.
-The recurring boundary lies in source/specification changes, emergency action,
-exceptional allocation and event-dependent procedures. Neither unsupported draft
-is a finding against its exchange. A CFTC Certified filing records
-self-certification, not affirmative product approval or endorsement.
-
-A rule saying "if this supplied condition occurs, route to process Y" can fit
-`REVIEW_REQUIRED`. Independent operator initiation while ordinary evidence remains
-valid needs an input/state representing that invocation. Naming a process does
-not supply that state, and v1 does not pretend to execute it.
-
-Source URLs, dates, hashes and assessments are public. Full publisher bodies
-remain optional local archives; see [source provenance and rights](docs/source-archives.md).
-
-## Design principles
-
-- **Deterministic core:** no network, implicit clock, randomness, LLM or mutable
-  external state in resolution.
-- **Separate evidence from terms:** what happened is distinct from what the
-  contract says.
-- **Distinguish undefined from pending:** waiting for settlement eligibility is
-  different from missing contractual semantics.
-- **Execute counterexamples:** inspect resolver behavior, not just field presence.
-- **Refuse unsupported normalization:** preserve unrepresented clauses and
-  governance branches instead of inventing convenient policies.
-
-## Architecture and use
-
-The [architecture](docs/architecture.md) explains trust boundaries, normalization,
-evaluation order and reporting. The [schema reference](docs/schema.md) documents
-policies and finding/reason codes; [compatibility](docs/compatibility.md) and
-[conformance](docs/conformance.md) document the public JSON Schemas, canonical
-digests, and reproducible V1 semantic corpus for independent implementations.
-The [threat model](docs/threat-model.md) states the assumptions.
+Standalone [`ProvenanceManifestV1`](docs/provenance.md) files bind `ClaimSpecV1` JSON Pointers via `claimSpecDigest` to `referenced` external URIs or `content-verified` local SHA-256 documents plus explicit `unsupportedRules[]`:
 
 ```sh
-pnpm claimlint validate examples/broken-demo.json
-pnpm --silent claimlint resolve examples/hardened-demo.json --evidence examples/evidence/exact-strike.json --as-of 2027-02-05T12:00:00Z --format json
-pnpm --silent claimlint check examples/hardened-demo.json --runs 1000 --seed 18472941 --format json
+corepack pnpm claimlint provenance verify examples/provenance/synthetic-claim.json examples/provenance/synthetic-provenance.json --strict
 ```
 
-### Conformance corpus
+When manifests are supplied to `claimlint impact`, witness-relevant changes trace directly to their source rule citations:
+
+```text
+/policies/corrections
+  OLD: examples/impact/rulebook-v1.md, line 19 ("latestUntilSettlement")
+  NEW: examples/impact/rulebook-v2.md, line 19 ("freezeAtDetermination")
+```
+
+Provenance verifies structural bindings and local byte hashes; it does not establish that cited source text is legally authoritative or faithfully interpreted by human authors.
+
+### Bounded MarketSpec interoperability
+
+ClaimLint includes a deliberately bounded, fail-closed adapter ([MarketSpec mapping](docs/marketspec-interop.md) and [MarketSpec Impact demo](interop/marketspec/impact-demo.ts)) for an aligned subset of [MarketSpec v0.1](https://github.com/sangtrx/marketspec) (`9 / 9` supported cases translated cleanly, `9 / 9` unsupported constructs rejected fail-closed).
+
+Running `corepack pnpm exec tsx interop/marketspec/impact-demo.ts` translates constructed MarketSpec amendments into `ClaimSpecV1` + adapter provenance and confirms **`2 / 2` `REPLAY_CONFIRMED`** Impact witnesses (`tie_behavior` and `revision_policy`). This bounded interoperability demonstration covers only the aligned subset and does not claim full MarketSpec support.
+
+---
+
+## Supported scope and limitations
+
+**ClaimLint V1 (`0.1.1`) is a research-grade offline verifier with frozen core semantics.** It is built for pre-deployment rule stress-testing and amendment impact analysis, not as a live settlement authority.
+
+### Trust model
+
+| ClaimLint does                            | ClaimLint does NOT                          |
+| ----------------------------------------- | ------------------------------------------- |
+| Validate deterministic ClaimSpec rules    | Decide real-world ground truth              |
+| Search adversarial evidence and histories | Fetch external feeds or publisher documents |
+| Surface omitted exception policies        | Hold or move funds                          |
+| Compare rule versions & shrink witnesses  | Replace an oracle or dispute committee      |
+| Replay Impact witnesses deterministically | Interpret arbitrary legal prose             |
+| Bind modeled fields to document locators  | Establish universal semantic equivalence    |
+
+### Important status distinction (`claimlint impact`)
+
+- **`NO_SEMANTIC_SPEC_CHANGE`** (`0` search runs): resolver-relevant ClaimSpec V1 projections are identical (e.g., identical specs, cosmetic metadata edits, or reordered `sources[]`).
+- **`NO_DIFFERENCE_FOUND_IN_SEARCH`**: semantics differ, but bounded search (`400` snapshot runs + `80` stateful runs by default; `2,500` / `400` with `--deep`) found no distinguishing witness. Passing bounded search is **not** a formal equivalence proof.
+
+### Real-contract research scope
+
+Of 24 public contracts screened ([24-contract survey](docs/real-fixture-candidate-survey.md)), none fit the deterministic ClaimSpec V1 profile completely. Recurring unsupported areas included discretionary governance authority to modify sources, timing, or settlement rules and exceptional non-binary allocations; ClaimLint fails closed rather than inventing semantics for those cases. Intentional incomplete drafts for [Kalshi / Zoom](examples/real/zoom-fy2027-customers-100k.provenance.md) and [ProphetX / Gemini](examples/real/prophetx-gemini-nov2026-100m/provenance.md) remain checked in as `INVALID_SPEC` scope studies. See [`docs/source-archives.md`](docs/source-archives.md) for publisher rights and local archive handling.
+
+---
+
+## Documentation and repository map
+
+| Path                                              | Contents                                                      |
+| ------------------------------------------------- | ------------------------------------------------------------- |
+| [`docs/`](docs/architecture.md)                   | Architecture, Impact, Provenance, Conformance, Threat Model   |
+| [`examples/`](examples/README.md)                 | Synthetic demos, Impact amendment pair, real-contract studies |
+| [`schemas/v1/`](schemas/v1)                       | Public Draft 2020-12 JSON Schemas                             |
+| [`conformance/v1/`](conformance/v1)               | Versioned V1 conformance corpus and canonical vectors         |
+| [`reference/python/`](reference/python/README.md) | Independent zero-dependency Python 3.12 reference resolver    |
+| [`SECURITY.md`](SECURITY.md)                      | Vulnerability disclosure and threat-boundary expectations     |
+
+Deep guides: [Architecture](docs/architecture.md) · [Impact analysis](docs/impact-analysis.md) · [Provenance](docs/provenance.md) · [Schema reference](docs/schema.md) · [Conformance](docs/conformance.md) · [Compatibility](docs/compatibility.md) · [Threat model](docs/threat-model.md) · [Adversarial testing](docs/adversarial-testing.md) · [Adversarial review](docs/adversarial-review.md) · [Python reference](docs/reference-implementation.md) · [Reference disagreements](docs/reference-disagreements.md) · [MarketSpec interop](docs/marketspec-interop.md) · [24-contract survey](docs/real-fixture-candidate-survey.md) · [Prior art](docs/prior-art.md).
+
+---
+
+## Development
+
+After installation, all verification runs offline:
 
 ```sh
-pnpm install
-pnpm build
-pnpm claimlint conformance
+corepack pnpm run lint
+corepack pnpm run typecheck
+corepack pnpm test
+corepack pnpm run build
+node dist/cli.js conformance
+python -B reference/python/run_tests.py
+python -B reference/python/run_conformance.py
+corepack pnpm run test:adversarial
+corepack pnpm run test:impact:ref
+corepack pnpm run test:impact:mutations
 ```
 
-### Provenance & bounded interoperability
+### Reporting an issue or edge case
 
-Audit where normalized [`ClaimSpecV1`](docs/schema.md) terms originate via standalone [`ProvenanceManifestV1`](docs/provenance.md) bindings (`--strict` requires valid specs, `0` unbound fields, and local SHA-256 verification for `content-verified` documents; `--allow-draft` inspects intentionally incomplete drafts):
+Found a settlement edge case or regression? Open an issue containing:
 
-```sh
-pnpm claimlint provenance verify examples/provenance/synthetic-claim.json examples/provenance/synthetic-provenance.json --strict
-pnpm claimlint provenance verify examples/real/prophetx-gemini-nov2026-100m/claim.draft.json examples/real/prophetx-gemini-nov2026-100m/provenance.manifest.json --allow-draft
-```
+- the `ClaimSpecV1` rule(s)
+- the evidence history (`observations`, `events`, `context`)
+- expected resolution or impact behavior
+- observed output (`seed`, engine version, and `--witness-out` if applicable)
 
-Repository-side interoperability analysis for [MarketSpec](docs/marketspec-interop.md) (`interop/marketspec/`) demonstrates fail-closed translation and outcome equivalence over the aligned subset while surfacing unmodeled ClaimLint contingency assumptions via `check`, without adding runtime dependencies or expanding V1 semantics (`pnpm run test:interop`).
-
-### Semantic change analysis (`claimlint impact`)
-
-Compare two valid [`ClaimSpecV1`](docs/schema.md) versions (`OLD` vs `NEW`) to search for a shared evidence/lifecycle witness `H` where normalized settlement outcomes diverge (`Resolve(OLD, H) != Resolve(NEW, H)`), shrink the witness, classify behavioral impact, replay offline, and optionally attribute changed clauses to source provenance ([details](docs/impact-analysis.md)):
-
-```sh
-pnpm claimlint impact examples/impact/claim-v1.json examples/impact/claim-v2.json --old-provenance examples/impact/provenance-v1.json --new-provenance examples/impact/provenance-v2.json --stateful --root .
-```
-
-Exit codes follow ClaimLint convention (`0`: `NO_SEMANTIC_SPEC_CHANGE`, `NO_DIFFERENCE_FOUND_IN_SEARCH`, or `REPLAY_CONFIRMED`; `1`: `DIFFERENCE_FOUND` / `REPLAY_MISMATCH`; `2`: invalid spec/provenance or malformed witness/CLI usage). `NO_SEMANTIC_SPEC_CHANGE` means only that normalized resolver-relevant ClaimSpec rules are unchanged; passing bounded search is **not a formal equivalence proof**.
-
-The versioned corpus in [`conformance/v1/`](conformance/v1) and public Draft
-2020-12 schemas in [`schemas/v1/`](schemas/v1) provide offline, reproducible
-semantic vectors and canonical SHA-256 identities so an independent
-implementation can verify agreement with ClaimLint V1 outputs. Passing the
-corpus tests agreement with those vectors only; it is not a formal proof.
-
-`--silent` suppresses pnpm's wrapper output for machine-readable JSON. The installed
-package exposes the `claimlint` binary and a typed library. `validate` accepts
-absent exception policies so `check` can exercise them. `resolve` requires explicit
-time; optional `--settlement-at` selects a historical decision time no later than
-`--as-of`. Exit codes: **0** defined execution/no error-level counterexample;
-**1** semantic finding/undefined resolution; **2** invalid input or inconclusive
-execution. Input files are limited to 8 MiB each. Core commands never prompt.
-
-### Reproducibility
-
-Defaults: seed `18472941`, 1,000 runs per generated property. Reports retain engine
-version, normalized specification digest, executed counts and findings; generated
-failures also retain shrink path and counterexample inputs. Replay requires the
-same engine, lockfile, spec, seed, run count, property and path. Shrinking does not
-establish a globally smallest counterexample. Counts sum property runs, not
-unique worlds or resolver calls; failing properties can stop early.
-
-## Limitations
-
-V1 covers binary numeric claims with exact bigint decimal arithmetic and explicit
-Temporal instants. Its finite generators and bounded source/revision inputs do
-not cover arbitrary derivative payoffs, per-segment source composition,
-discretionary allocations, governance lifecycles or legal-language interpretation.
-There is no fully supported real-world contract fixture shipped today.
-
-Passing checks do not establish legal enforceability, regulatory compliance,
-economic soundness, external-evidence truth/authenticity, governance correctness
-or formal verification. Finality assumes an honest retained evidence history
-and a declared cutoff; changing earlier facts changes the input. ClaimLint is
-not a settlement ledger or authority for moving funds.
-
-## Status and development
-
-**0.1.1: research prototype.** Node.js 24 is exercised in CI. Tests and examples
-run offline after installation; two optional archive-completeness checks skip on
-clones without publisher originals. No market data is fetched by the engine.
-
-```sh
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm run test:stateful
-pnpm run test:mutations
-pnpm run test:differential
-```
-
-The [adversarial review](docs/adversarial-review.md) preserves reproduced defects,
-regressions and property limitations, [adversarial testing](docs/adversarial-testing.md)
-documents the stateful lifecycle invariants and V1 semantic mutation catalogue, and
-[the independent Python reference implementation](docs/reference-implementation.md) plus
-[reference disagreements](docs/reference-disagreements.md) document independent cross-language
-differential verification against ClaimLint V1 semantics.
-Reproducible issues and focused corrections are welcome; see [security reporting](SECURITY.md).
+For vulnerabilities affecting live deployments or confidential financial specs, follow [`SECURITY.md`](SECURITY.md).
 
 ## Related work and license
 
-CDM models broader financial products/lifecycles; ACTUS separates contractual
-terms from external scenario state. ClaimLint examines a much narrower executable
-claim model and implements neither standard. [Primary-source notes](docs/prior-art.md)
-cover these and other conceptual references. No affiliation, endorsement or
-compliance is claimed.
+CDM and ACTUS model broader financial instruments and lifecycles; ClaimLint targets a narrow offline binary settlement model and implements neither standard ([prior-art notes](docs/prior-art.md)).
 
-Original code and analysis: [Apache 2.0](LICENSE). External publications retain
-their own rights; [source archive policy](docs/source-archives.md).
+Original code and analysis: [Apache 2.0](LICENSE). External publications retain their own rights ([source archive policy](docs/source-archives.md)).

@@ -1,7 +1,18 @@
 {
   "name": "claimlint",
   "version": "0.1.1",
-  "description": "Adversarial testing for binary financial-claim settlement semantics",
+  "description": "Adversarial verification and semantic change analysis for financial settlement semantics",
+  "keywords": [
+    "financial-infrastructure",
+    "settlement",
+    "verification",
+    "adversarial-testing",
+    "property-based-testing",
+    "differential-testing",
+    "mutation-testing",
+    "prediction-markets",
+    "provenance"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jayjoshix/ClaimLint.git"
@@ -31,6 +42,7 @@
     "schemas/v1/*.schema.json",
     "conformance/v1/manifest.json",
     "conformance/v1/*/*.json",
+    "examples/README.md",
     "examples/*.json",
     "examples/evidence/*.json",
     "examples/provenance/*.json",

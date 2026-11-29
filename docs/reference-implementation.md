@@ -59,7 +59,7 @@ To measure whether cross-language differential verification reliably catches bro
 ```sh
 python -B reference/python/run_tests.py          # 39 Python unit, property subset, boundary, fail-closed schema, canonical, and protocol tests
 python -B reference/python/run_conformance.py    # 29/29 normative V1 conformance vectors against Python reference
-pnpm test                                        # 152 TS unit, property, oracle, canonical, targeted differential, and stateful tests
+pnpm test                                        # 174 TS unit, property, oracle, canonical, targeted differential, stateful, and Impact tests
 pnpm run test:differential                       # Bounded CI differential suite (2,000 snapshots + 150 stateful runs)
 pnpm tsx adversarial/differential.ts --deep      # Deep differential suite (25,000 snapshots + 800 stateful runs)
 pnpm run test:mutations:diff                     # Exercise all 35 TS semantic mutants against unmutated Python across generated + targeted corpora
