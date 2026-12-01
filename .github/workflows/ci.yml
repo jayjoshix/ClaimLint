@@ -7,20 +7,77 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  verify:
-    runs-on: ubuntu-latest
+  compat:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ['24', '25', '26']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: node dist/cli.js conformance
+      - name: Run Python reference tests
+        shell: bash
+        run: |
+          PY=""
+          for cand in python3 python; do
+            if command -v "$cand" >/dev/null 2>&1 && "$cand" -B -c "import sys; assert sys.version_info >= (3, 10)" >/dev/null 2>&1; then
+              PY="$cand"
+              break
+            fi
+          done
+          test -n "$PY"
+          "$PY" -B reference/python/run_tests.py
+          "$PY" -B reference/python/run_conformance.py
+      - name: Verify packaged tarball install
+        if: matrix.node == '24'
+        shell: bash
+        run: |
+          TARBALL=$(npm pack --silent)
+          APP_DIR=$(mktemp -d)
+          trap 'rm -rf "$APP_DIR" "$TARBALL"' EXIT
+          mv "$TARBALL" "$APP_DIR/"
+          (
+            cd "$APP_DIR"
+            npm init -y >/dev/null
+            npm install "./$TARBALL" --no-audit --no-fund
+            node ./node_modules/claimlint/dist/cli.js conformance --format json >/dev/null
+            node -e "import('claimlint').then(async (m) => { const r = await m.runConformance(); if (r.passed !== 29 || r.failed !== 0) process.exit(1); if (m.PUBLIC_SCHEMAS.length !== 12) process.exit(1); })"
+          )
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
       - run: pnpm build
       - run: node dist/cli.js conformance
       - run: node dist/cli.js provenance verify examples/provenance/synthetic-claim.json examples/provenance/synthetic-provenance.json --strict --format json
@@ -30,6 +87,7 @@ jobs:
       - run: pnpm run test:stateful
       - run: pnpm run test:mutations
       - run: pnpm run test:differential
+      - run: pnpm run test:mutations:diff
       - run: pnpm run test:interop
       - run: pnpm run test:impact:ref
       - run: pnpm run test:impact:mutations

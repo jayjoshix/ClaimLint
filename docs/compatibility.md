@@ -107,3 +107,31 @@ The following checks are enforced by runtime code (`InstantSchema` /
 3. **Evaluation context ordering:** `settlementAttemptAt <= asOf` is checked by
    `resolve` (returning `UNDEFINED / INVALID_CONTEXT`) and rejected by the CLI
    before resolution.
+
+## Runtime, CI, and Release Compatibility
+
+- **Supported Node.js range:** `package.json` enforces `"node": ">=24.0.0 <27"`
+  (`.npmrc` sets `engine-strict=true` and `save-exact=true`). CI validates both
+  `ubuntu-latest` and `windows-latest` across supported Node majors plus fresh
+  packaged tarball installs under explicit job timeouts.
+- **CLI vs. library trust boundary:** The CLI is the hardened hostile-file
+  ingestion boundary (regular-file checks, 8 MiB read cap, 512-level nesting
+  limit, duplicate JSON object key rejection, and atomic witness output).
+  Direct library callers receive already-constructed JavaScript objects and are
+  responsible for constraining size/depth and rejecting duplicate keys prior to
+  `JSON.parse()`.
+- **Operational performance contract for long revision chains:** Frozen V1
+  validation permits up to 10,000 observations, and long linked `revises`
+  chains incur $O(N^2)$ ancestor validation cost. V1 does not impose an
+  arbitrary CLI revision-count rejection that could break valid specs; instead,
+  untrusted evidence must run under an external CPU/wall-clock timeout or
+  isolated CI job (see [`SECURITY.md`](../SECURITY.md)).
+- **Machine-readable output formats:** `ResolutionResult` and `CheckReport`
+  carry `engineVersion`; `ProvenanceValidationResult` carries
+  `provenanceVersion: "1.0"`; `ImpactAnalysisReport` and `ImpactWitnessV1`
+  carry `formatVersion: "1.0"`. Breaking field removals or incompatible CLI JSON
+  schema changes bump the corresponding version surface.
+- **Maintained line:** `0.1.x` is the active V1 release line with frozen
+  ClaimSpec `1.0` and Conformance `1.0` semantics. Any non-backward-compatible
+  runtime or schema contract change will be introduced in a subsequent major
+  contract line without silently altering `1.0` conformance digests.

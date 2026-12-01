@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-import { open, stat, writeFile } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
+import { constants } from 'node:fs';
+import { lstat, open, rename, stat, unlink } from 'node:fs/promises';
+import { dirname, join, resolve as resolvePath } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkClaim, PROPERTY_IDS, type CheckReport } from './check.js';
 import { runConformance, type ConformanceReport } from './conformance.js';
@@ -25,6 +28,7 @@ import { compareTime } from './time.js';
 import { validateClaim } from './validation.js';
 
 const MAX_INPUT_BYTES = 8 * 1024 * 1024;
+const MAX_JSON_DEPTH = 512;
 const HELP = `ClaimLint ${ENGINE_VERSION}
 
 Usage:
@@ -62,17 +66,158 @@ function display(value: string): string {
   );
 }
 
+function assertJsonDepthWithinLimit(raw: string, path: string): void {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (code === 0x5c /* \\ */) {
+        escaped = true;
+      } else if (code === 0x22 /* " */) {
+        inString = false;
+      }
+      continue;
+    }
+    if (code === 0x22 /* " */) {
+      inString = true;
+    } else if (code === 0x7b /* { */ || code === 0x5b /* [ */) {
+      depth += 1;
+      if (depth > MAX_JSON_DEPTH) {
+        throw new InputError(
+          `JSON nesting exceeds the ${MAX_JSON_DEPTH}-level limit: ${path}`,
+        );
+      }
+    } else if (code === 0x7d /* } */ || code === 0x5d /* ] */) {
+      if (depth > 0) depth -= 1;
+    }
+  }
+}
+
+function findDuplicateJsonKey(raw: string): string | undefined {
+  let i = 0;
+  const n = raw.length;
+  const stack: Array<Set<string> | null> = [];
+  let expectKey = false;
+
+  const skipWs = (): void => {
+    while (i < n) {
+      const c = raw.charCodeAt(i);
+      if (c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d) i++;
+      else break;
+    }
+  };
+
+  while (i < n) {
+    skipWs();
+    if (i >= n) break;
+    const c = raw.charCodeAt(i);
+    if (c === 0x7b /* { */) {
+      stack.push(new Set<string>());
+      i++;
+      skipWs();
+      expectKey = raw.charCodeAt(i) !== 0x7d;
+    } else if (c === 0x7d /* } */) {
+      stack.pop();
+      i++;
+      expectKey = false;
+    } else if (c === 0x5b /* [ */) {
+      stack.push(null);
+      i++;
+      expectKey = false;
+    } else if (c === 0x5d /* ] */) {
+      stack.pop();
+      i++;
+      expectKey = false;
+    } else if (c === 0x2c /* , */) {
+      i++;
+      expectKey = stack.length > 0 && stack[stack.length - 1] !== null;
+    } else if (c === 0x3a /* : */) {
+      i++;
+      expectKey = false;
+    } else if (c === 0x22 /* " */) {
+      const start = i;
+      i++;
+      let escaped = false;
+      while (i < n) {
+        const sc = raw.charCodeAt(i++);
+        if (escaped) {
+          escaped = false;
+        } else if (sc === 0x5c /* \\ */) {
+          escaped = true;
+        } else if (sc === 0x22 /* " */) {
+          break;
+        }
+      }
+      if (expectKey) {
+        const current = stack[stack.length - 1];
+        if (current) {
+          const key = JSON.parse(raw.slice(start, i)) as string;
+          if (current.has(key)) return key;
+          current.add(key);
+        }
+      }
+      expectKey = false;
+    } else {
+      i++;
+      while (i < n) {
+        const tc = raw.charCodeAt(i);
+        if (
+          tc === 0x20 ||
+          tc === 0x09 ||
+          tc === 0x0a ||
+          tc === 0x0d ||
+          tc === 0x2c ||
+          tc === 0x7d ||
+          tc === 0x5d ||
+          tc === 0x3a
+        ) {
+          break;
+        }
+        i++;
+      }
+      expectKey = false;
+    }
+  }
+  return undefined;
+}
+
 async function readJson(path: string): Promise<unknown> {
+  if (path.includes('\0')) {
+    throw new InputError('Invalid file path: NUL byte is not allowed');
+  }
+  const preStat = await stat(path);
+  if (!preStat.isFile()) {
+    throw new InputError(`Expected a regular file: ${path}`);
+  }
+  if (preStat.size > MAX_INPUT_BYTES) {
+    throw new InputError(`Input exceeds the 8 MiB limit: ${path}`);
+  }
   const handle = await open(path, 'r');
   try {
-    const stat = await handle.stat();
-    if (!stat.isFile())
+    const fileStat = await handle.stat();
+    if (!fileStat.isFile()) {
       throw new InputError(`Expected a regular file: ${path}`);
-    if (stat.size > MAX_INPUT_BYTES)
+    }
+    if (fileStat.size > MAX_INPUT_BYTES) {
       throw new InputError(`Input exceeds the 8 MiB limit: ${path}`);
-    const buffer = Buffer.alloc(MAX_INPUT_BYTES + 1);
+    }
+    const initialCapacity = Math.min(
+      Math.max(fileStat.size + 1, 4096),
+      MAX_INPUT_BYTES + 1,
+    );
+    let buffer = Buffer.allocUnsafe(initialCapacity);
     let size = 0;
-    while (size < buffer.length) {
+    while (size <= MAX_INPUT_BYTES) {
+      if (size === buffer.length) {
+        const nextLength = Math.min(buffer.length * 2, MAX_INPUT_BYTES + 1);
+        const grown = Buffer.allocUnsafe(nextLength);
+        buffer.copy(grown, 0, 0, size);
+        buffer = grown;
+      }
       const { bytesRead } = await handle.read(
         buffer,
         size,
@@ -82,15 +227,110 @@ async function readJson(path: string): Promise<unknown> {
       if (bytesRead === 0) break;
       size += bytesRead;
     }
-    if (size > MAX_INPUT_BYTES)
+    if (size > MAX_INPUT_BYTES) {
       throw new InputError(`Input exceeds the 8 MiB limit: ${path}`);
+    }
+    const raw = buffer.subarray(0, size).toString('utf8');
+    assertJsonDepthWithinLimit(raw, path);
+    let parsed: unknown;
     try {
-      return JSON.parse(buffer.subarray(0, size).toString('utf8')) as unknown;
+      parsed = JSON.parse(raw) as unknown;
     } catch {
       throw new InputError(`Invalid JSON: ${path}`);
     }
+    const duplicateKey = findDuplicateJsonKey(raw);
+    if (duplicateKey !== undefined) {
+      const label =
+        duplicateKey.length > 64
+          ? `${duplicateKey.slice(0, 64)}...`
+          : duplicateKey;
+      throw new InputError(
+        `Duplicate JSON object key ${JSON.stringify(label)} in: ${path}`,
+      );
+    }
+    return parsed;
   } finally {
     await handle.close();
+  }
+}
+
+async function assertWritableTargetFile(
+  targetPath: string,
+  flagName: string,
+): Promise<{ resolvedTarget: string; parentDir: string }> {
+  if (targetPath.length === 0 || targetPath.includes('\0')) {
+    throw new InputError(`${flagName} requires a valid non-empty file path`);
+  }
+  const resolvedTarget = resolvePath(targetPath);
+  const parentDir = dirname(resolvedTarget);
+  let parentStat;
+  try {
+    parentStat = await stat(parentDir);
+  } catch {
+    throw new InputError(
+      `${flagName} parent directory does not exist: ${parentDir}`,
+    );
+  }
+  if (!parentStat.isDirectory()) {
+    throw new InputError(
+      `${flagName} parent path is not a directory: ${parentDir}`,
+    );
+  }
+  try {
+    const targetStat = await lstat(resolvedTarget);
+    if (targetStat.isSymbolicLink()) {
+      throw new InputError(
+        `Refusing to write ${flagName} through a symlink: ${targetPath}`,
+      );
+    }
+    if (!targetStat.isFile()) {
+      throw new InputError(
+        `${flagName} target must be a regular file path: ${targetPath}`,
+      );
+    }
+  } catch (error) {
+    if (!(
+      error !== null &&
+      typeof error === 'object' &&
+      'code' in error &&
+      error.code === 'ENOENT'
+    )) {
+      throw error;
+    }
+  }
+  return { resolvedTarget, parentDir };
+}
+
+async function atomicWriteTextFile(
+  targetPath: string,
+  content: string,
+  flagName: string,
+): Promise<void> {
+  const { resolvedTarget, parentDir } = await assertWritableTargetFile(
+    targetPath,
+    flagName,
+  );
+  const tempPath = join(
+    parentDir,
+    `.claimlint-${process.pid}-${randomBytes(6).toString('hex')}.tmp`,
+  );
+  const handle = await open(
+    tempPath,
+    constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL,
+    0o644,
+  );
+  try {
+    try {
+      await handle.writeFile(content, 'utf8');
+      await handle.sync().catch(() => {});
+    } finally {
+      await handle.close();
+    }
+    await assertWritableTargetFile(targetPath, flagName);
+    await rename(tempPath, resolvedTarget);
+  } catch (error) {
+    await unlink(tempPath).catch(() => {});
+    throw error;
   }
 }
 
@@ -736,14 +976,12 @@ async function main(): Promise<void> {
         ...(values.root !== undefined ? { rootDir: values.root } : {}),
       });
       if (values['witness-out'] !== undefined) {
-        if (values['witness-out'].length === 0) {
-          throw new InputError('--witness-out requires a non-empty file path');
-        }
+        await assertWritableTargetFile(values['witness-out'], '--witness-out');
         if (report.status === 'DIFFERENCE_FOUND' && report.witness) {
-          await writeFile(
+          await atomicWriteTextFile(
             values['witness-out'],
             `${JSON.stringify(report.witness, null, 2)}\n`,
-            'utf8',
+            '--witness-out',
           );
         }
       }
